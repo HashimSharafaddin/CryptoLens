@@ -1,0 +1,16 @@
+<!--
+  DashboardLayout: shell for all authenticated dashboard pages.
+  Uses flex so sidebar stays left and main content (navbar + router-outlet) fills the rest.
+  Theme matches welcome: slate-900 background, blue/cyan accents (see app.scss/welcome).
+-->
+<div class="dashboard-wrapper min-h-screen bg-slate-900 text-white">
+  <app-sidebar></app-sidebar>
+
+  <div class="main-content flex flex-1 flex-col min-w-0">
+    <app-navbar></app-navbar>
+
+    <main class="flex-1 p-6" @mainFade>
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

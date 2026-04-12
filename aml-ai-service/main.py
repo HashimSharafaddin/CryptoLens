@@ -1,0 +1,205 @@
+"""
+FastAPI entrypoint for the Bitcoin AML classifier.
+Run: uvicorn main:app --host 0.0.0.0 --port 8000
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+import logging
+import sys
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Any, Literal
+
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.encoders import jsonable_encoder
+from pydantic import BaseModel, Field
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+_ROOT = Path(__file__).resolve().parent
+_AML_DATA = _ROOT / "AML data"
+if not _AML_DATA.is_dir():
+    raise RuntimeError(f'Expected "AML data" next to main.py, missing: {_AML_DATA}')
+if str(_AML_DATA) not in sys.path:
+    sys.path.insert(0, str(_AML_DATA))
+
+from bitcoin_txid_classifier import AMLClassifier  # noqa: E402
+
+_classifier: AMLClassifier | None = None
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    global _classifier
+    try:
+        _classifier = AMLClassifier()
+    except Exception:
+        logger.exception("AMLClassifier failed to load (check AML data/model artifacts)")
+        _classifier = None
+    yield
+
+
+app = FastAPI(
+    title="AML AI — Bitcoin transaction analyzer",
+    version="1.0.0",
+    lifespan=lifespan,
+)
+
+
+class AnalyzeTransactionRequest(BaseModel):
+    txid: str = Field(..., min_length=1, description="Elliptic txId (digits) or 64-char Bitcoin hex txid")
+    threshold: Literal["std", "adj"] = Field(
+        default="std",
+        description="std = F1-optimised threshold; adj = density-adjusted",
+    )
+
+
+@app.get("/health")
+def health() -> dict[str, Any]:
+    return {
+        "status": "ok" if _classifier is not None else "degraded",
+        "classifier_ready": _classifier is not None,
+    }
+
+
+@app.post("/analyze-transaction")
+def analyze_transaction(body: AnalyzeTransactionRequest) -> dict[str, Any]:
+    if _classifier is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Classifier not loaded. Ensure AML data/model contains weights and scalers.",
+        )
+    try:
+        result = _classifier.classify(body.txid.strip(), threshold=body.threshold)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+    except FileNotFoundError as e:
+        raise HTTPException(status_code=503, detail=str(e)) from e
+
+    risk = float(result["ensemble_probability"])
+    payload: dict[str, Any] = {
+        "risk_score": risk,
+        "classification": result,
+    }
+    return jsonable_encoder(payload)
+
+
+MAX_FILE_TXIDS = 500
+
+
+def _extract_txids_from_text(text: str) -> list[str]:
+    """Parse CSV or line-based file: txid column, or one txid per line, or single-column CSV."""
+    txids: list[str] = []
+    text = text.strip()
+    if not text:
+        return []
+
+    # Try CSV (with header)
+    try:
+        sample = text[:4096]
+        dialect = csv.Sniffer().sniff(sample, delimiters=",;\t")
+    except csv.Error:
+        dialect = csv.excel
+
+    reader = csv.reader(io.StringIO(text), dialect)
+    rows = list(reader)
+    if not rows:
+        return []
+
+    header = [c.strip().lower() for c in rows[0]]
+    start_row = 0
+    txid_col = None
+    for key in ("txid", "transaction", "transaction_id", "hash", "tx_hash", "tx"):
+        if key in header:
+            txid_col = header.index(key)
+            start_row = 1
+            break
+
+    if txid_col is not None:
+        for row in rows[start_row:]:
+            if txid_col < len(row):
+                raw = row[txid_col].strip().strip('"')
+                if raw:
+                    txids.append(raw)
+    else:
+        # No header: each non-empty cell or each line
+        for row in rows:
+            for cell in row:
+                raw = cell.strip().strip('"')
+                if raw and not raw.startswith("#"):
+                    txids.append(raw)
+
+    # Dedupe preserving order
+    seen: set[str] = set()
+    out: list[str] = []
+    for t in txids:
+        if t not in seen:
+            seen.add(t)
+            out.append(t)
+    return out[:MAX_FILE_TXIDS]
+
+
+@app.post("/analyze-transactions-file")
+async def analyze_transactions_file(
+    file: UploadFile = File(...),
+    threshold: Literal["std", "adj"] = Form("std"),
+) -> dict[str, Any]:
+    """
+    Upload a CSV or text file of transaction IDs (one column or txid header, or one id per line).
+    Runs the classifier on each id (same rules as /analyze-transaction).
+    """
+    if _classifier is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Classifier not loaded. Ensure AML data/model contains weights and scalers.",
+        )
+    raw_bytes = await file.read()
+    try:
+        text = raw_bytes.decode("utf-8")
+    except UnicodeDecodeError:
+        text = raw_bytes.decode("latin-1", errors="replace")
+
+    txids = _extract_txids_from_text(text)
+    if not txids:
+        raise HTTPException(
+            status_code=400,
+            detail="No transaction IDs found. Use a column named txid, or one TXID per line (64 hex or Elliptic id).",
+        )
+
+    results: list[dict[str, Any]] = []
+    errors: list[dict[str, Any]] = []
+
+    for txid in txids:
+        try:
+            result = _classifier.classify(txid.strip(), threshold=threshold)
+            risk = float(result["ensemble_probability"])
+            results.append(
+                {
+                    "txid": result.get("txid", txid),
+                    "risk_score": risk,
+                    "classification": result,
+                    "error": None,
+                }
+            )
+        except ValueError as e:
+            errors.append({"txid": txid, "detail": str(e)})
+        except Exception as e:  # pragma: no cover
+            logger.exception("classify failed for %s", txid)
+            errors.append({"txid": txid, "detail": str(e)})
+
+    return jsonable_encoder(
+        {
+            "summary": {
+                "total_requested": len(txids),
+                "succeeded": len(results),
+                "failed": len(errors),
+                "threshold": threshold,
+            },
+            "results": results,
+            "errors": errors,
+        }
+    )

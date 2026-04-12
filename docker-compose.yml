@@ -1,0 +1,82 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: aml-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-root}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-root}
+      POSTGRES_DB: aml_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data
+    networks:
+      - aml-net
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  ai-service:
+    build:
+      context: ./aml-ai-service
+      dockerfile: Dockerfile
+    container_name: aml-ai-service
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    networks:
+      - aml-net
+    healthcheck:
+      test: [ "CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)\"" ]
+      interval: 20s
+      timeout: 10s
+      retries: 15
+      start_period: 180s
+
+  backend:
+    build:
+      context: ./aml-backend
+      dockerfile: Dockerfile
+    container_name: aml-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      ai-service:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD:-root}
+      DB_NAME: aml_db
+      AI_SERVICE_URL: http://ai-service:8000
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+    ports:
+      - "3000:3000"
+    networks:
+      - aml-net
+
+  # Production static site (httpd). Avoids ng serve + bind-mounted node_modules on Windows,
+  # which commonly triggers SIGBUS in esbuild/Node native code.
+  frontend:
+    build:
+      context: .
+      dockerfile: aml-project/angular-frontend/Dockerfile
+    container_name: aml-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_started
+    ports:
+      - "4200:80"
+    networks:
+      - aml-net
+
+networks:
+  aml-net:
+    driver: bridge

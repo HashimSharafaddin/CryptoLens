@@ -1,0 +1,22 @@
+/* styling using html tag*/
+h1 {
+  color: #2c3e50;
+  font-family: 'Arial', sans-serif;
+  text-align: center;
+}
+
+/* styling using "class" */
+.my-card {
+  background-color: red;
+  border-radius: 8px;
+
+  padding: 20px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  margin: 10px;
+}
+
+/* styling using "id" for specific item */
+#main-submit-button {
+  background-color: green;
+  color: white;
+}

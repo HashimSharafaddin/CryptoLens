@@ -1,0 +1,28 @@
+/* Sidebar links: theme aligned with welcome (slate + blue accent). */
+.sidebar-link {
+  display: block;
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  color: #94a3b8; /* slate-400 */
+  text-decoration: none;
+  border-radius: 0.5rem;
+  border-left: 3px solid transparent;
+  transition: color 0.2s ease, background 0.2s ease, border-left-color 0.2s ease, transform 0.2s ease;
+
+  &:hover {
+    color: #f1f5f9;
+    background: rgba(51, 65, 85, 0.5); /* slate-700/50 */
+    transform: translateX(2px);
+  }
+
+  &.active {
+    color: #38bdf8; /* sky-400, close to welcome cyan */
+    font-weight: 600;
+    background: rgba(56, 189, 248, 0.1);
+    border-left-color: #38bdf8;
+  }
+}
+
+.sidebar-link-text {
+  display: block;
+}

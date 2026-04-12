@@ -1,0 +1,66 @@
+<!--
+  Header bar: shows current user and logout. Styling matches welcome (slate-900, border-slate-800).
+  Logout calls AuthService.logout() which clears token and redirects to /auth/login.
+-->
+<header class="navbar sticky top-0 z-50 w-full border-b border-slate-800 bg-slate-900/80 backdrop-blur-md">
+  <div class="flex flex-1 items-center justify-between px-4 py-3 lg:px-6 lg:py-4">
+    <div class="text-sm text-slate-400">
+      <span class="text-slate-300">Dashboard</span>
+    </div>
+
+    <nav class="navbar-actions flex items-center gap-3">
+
+      <div class="relative">
+        <button (click)="isLangMenuOpen = !isLangMenuOpen; isAuthMenuOpen = false" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white border border-slate-700 text-sm font-medium transition-all focus:outline-none">
+          <mat-icon class="text-[18px] w-[18px] h-[18px]">language</mat-icon>
+          {{ currentLang === 'ar' ? 'العربية' : 'EN' }}
+          <mat-icon class="text-[18px] w-[18px] h-[18px] transition-transform" [class.rotate-180]="isLangMenuOpen">expand_more</mat-icon>
+        </button>
+
+        @if (isLangMenuOpen) {
+          <div class="absolute mt-2 w-36 bg-slate-800 border border-slate-700 rounded-xl shadow-2xl z-50 overflow-hidden" [class.left-0]="currentLang !== 'ar'" [class.right-0]="currentLang === 'ar'">
+            <button (click)="setLanguage('ar')" class="w-full text-start px-4 py-2.5 text-sm font-medium transition-colors border-b border-slate-700/50" [class.bg-slate-700]="currentLang === 'ar'" [class.text-white]="currentLang === 'ar'" [class.text-slate-400]="currentLang !== 'ar'" [class.hover:bg-slate-600]="currentLang !== 'ar'">
+              العربية
+            </button>
+            <button (click)="setLanguage('en')" class="w-full text-start px-4 py-2.5 text-sm font-medium transition-colors" [class.bg-slate-700]="currentLang === 'en'" [class.text-white]="currentLang === 'en'" [class.text-slate-400]="currentLang !== 'en'" [class.hover:bg-slate-600]="currentLang !== 'en'">
+              English
+            </button>
+          </div>
+        }
+      </div>
+
+
+      <!-- Auth Dropdown -->
+      <div class="relative">
+        <button (click)="isAuthMenuOpen = !isAuthMenuOpen; isLangMenuOpen = false" class="group relative px-6 py-2 rounded-full bg-blue-600 hover:bg-blue-500 transition-all duration-300 shadow-[0_0_20px_rgba(37,99,235,0.3)] hover:shadow-[0_0_30px_rgba(37,99,235,0.5)] flex items-center gap-2 focus:outline-none">
+
+          @if (user(); as u) {
+            <span class="relative z-10 text-sm font-semibold">{{ u.name }}</span>
+          }
+          <mat-icon class="text-[18px] w-[18px] h-[18px] relative z-10 transition-transform" [class.rotate-180]="isAuthMenuOpen">expand_more</mat-icon>
+        </button>
+
+        @if (isAuthMenuOpen) {
+          <div class="absolute mt-2 w-48 bg-slate-800 border border-slate-700 rounded-xl shadow-2xl z-50 overflow-hidden" [class.right-0]="currentLang !== 'ar'" [class.left-0]="currentLang === 'ar'">
+            <a routerLink="/user/dashboard/profile" (click)="isAuthMenuOpen = false" class="block px-4 py-3 text-sm text-slate-300 hover:bg-slate-700 hover:text-white transition-colors border-b border-slate-700/50">
+              <div class="flex items-center gap-3">
+                <mat-icon class="text-[18px] w-[18px] h-[18px] text-blue-400">login</mat-icon>
+                <span class="font-medium">{{ 'SIDEBAR.PROFILE' | translate }}</span>
+              </div>
+            </a>
+
+            <button (click)="logout()" class="block px-4 py-3 text-sm text-slate-300 hover:bg-slate-700 hover:text-white transition-colors">
+              <div class="flex items-center gap-3">
+                <mat-icon class="text-[18px] w-[18px] h-[18px] text-blue-400">logout</mat-icon>
+                <span class="font-medium">{{ 'AUTH.LOGOUT' | translate }}</span>
+              </div>
+            </button>
+          </div>
+        }
+      </div>
+
+
+
+    </nav>
+  </div>
+</header>

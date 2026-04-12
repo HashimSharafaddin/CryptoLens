@@ -1,0 +1,25 @@
+<div
+    class="register-page min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8 bg-gradient-to-br from-slate-900 to-slate-800"
+    @pageEnter>
+    <div class="sm:mx-auto sm:w-full sm:max-w-md opacity-0 animate-fade-in-up animation-delay-100 animation-fill-both">
+        <div
+            class="mx-auto h-12 w-12 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/50 mb-6 transition-transform duration-300 hover:scale-110">
+            <svg class="h-8 w-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+            </svg>
+        </div>
+        <h2 class="mt-6 text-center text-3xl font-extrabold text-white tracking-tight">
+            {{ 'AUTH.REGISTER_TITLE' | translate }}
+        </h2>
+        <p class="mt-2 text-center text-sm text-slate-400">
+            {{ 'AUTH.SUBTITLE' | translate }}
+        </p>
+    </div>
+
+    <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md" @cardEnter>
+        <div class="register-card bg-white py-8 px-4 shadow-2xl rounded-2xl sm:px-10 border border-slate-700/10">
+            <app-register-form></app-register-form>
+        </div>
+    </div>
+</div>

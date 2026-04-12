@@ -1,0 +1,26 @@
+# IDEs and OS files
+.idea
+.vscode
+.DS_Store
+Thumbs.db
+
+# Node dependencies
+node_modules
+npm-debug.log
+yarn-error.log
+
+# Build output
+dist
+out-tsc
+bazel-out
+
+# Angular cache
+.angular
+
+# Test output
+coverage
+e2e/
+
+# Git
+.git
+.gitignore

@@ -1,0 +1,22 @@
+# Build context is repo root (.) for aml-project/angular-frontend/Dockerfile.
+# Docker only reads THIS file, not aml-project/.dockerignore.
+
+.git
+postgres_data
+
+
+# Other services — not needed for frontend image
+aml-backend
+aml-ai-service
+
+# Angular app: never copy host node_modules / build artifacts into Linux build
+aml-project/node_modules
+aml-project/dist
+aml-project/.angular
+aml-project/coverage
+
+# IDE / OS
+.idea
+.vscode
+**/.DS_Store
+**/Thumbs.db

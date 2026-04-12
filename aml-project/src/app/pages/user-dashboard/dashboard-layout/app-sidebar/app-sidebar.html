@@ -1,0 +1,42 @@
+<!--
+  Sidebar: navigation for Overview, Scan, History. routerLinkActive marks the current route.
+  Styling matches welcome page: slate-800/slate-900, blue accent for active state.
+-->
+<aside class="sidebar flex flex-col w-60 min-w-[14rem] shrink-0 border-r border-slate-800 bg-slate-900/95 transition-shadow duration-300">
+  <div class="flex flex-col overflow-y-auto py-4 px-4">
+    <!-- Logo / brand: same gradient style as welcome nav -->
+    <div class="pt-4 pb-6 shrink-0">
+      <a routerLink="/user/dashboard" class="flex items-center gap-2 no-underline">
+        <div class="w-20 h-20 rounded-lg flex items-center justify-center">
+          <img src="/logo.png" alt="AML Logo" class="w-full h-full object-contain" />
+        </div>
+
+        <div class="w-30 h-20  flex items-center justify-center">
+          <img src="/logo_label_dark.png" alt="AML Logo" class="w-full h-full object-contain" />
+        </div>
+      </a>
+    </div>
+
+    <nav class="sidebar-nav flex flex-col gap-1">
+      <a routerLink="/user/dashboard/overview" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }" class="sidebar-link">
+        <span class="sidebar-link-text">{{ 'SIDEBAR.OVERVIEW' | translate }}</span>
+      </a>
+      <a routerLink="/user/dashboard/scan" routerLinkActive="active" class="sidebar-link">
+        <span class="sidebar-link-text">{{ 'SIDEBAR.TRANSACTION_SCAN' | translate }}</span>
+      </a>
+      <a routerLink="/user/dashboard/upload" routerLinkActive="active" class="sidebar-link">
+        <span class="sidebar-link-text">{{ 'SIDEBAR.BATCH_UPLOAD' | translate }}</span>
+      </a>
+      <a routerLink="/user/dashboard/history" routerLinkActive="active" class="sidebar-link">
+        <span class="sidebar-link-text">{{ 'SIDEBAR.HISTORY' | translate }}</span>
+      </a>
+      <a routerLink="/user/dashboard/watchlists" routerLinkActive="active" class="sidebar-link">
+        <span class="sidebar-link-text">{{ 'SIDEBAR.WATCHLISTS' | translate }}</span>
+      </a>
+      <a routerLink="/user/dashboard/audit-logs" routerLinkActive="active" class="sidebar-link">
+        <span class="sidebar-link-text">{{ 'SIDEBAR.AUDIT_LOGS' | translate }}</span>
+      </a>
+
+    </nav>
+  </div>
+</aside>

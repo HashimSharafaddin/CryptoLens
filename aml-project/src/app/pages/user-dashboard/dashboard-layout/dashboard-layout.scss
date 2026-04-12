@@ -1,0 +1,18 @@
+/* Layout only; colors come from Tailwind classes in template (bg-slate-900, text-white). */
+.dashboard-wrapper {
+  display: flex;
+  min-height: 100vh;
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.main-content main {
+  flex: 1;
+  padding: 1.5rem;
+  overflow-x: hidden;
+}

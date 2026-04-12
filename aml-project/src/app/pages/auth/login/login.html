@@ -1,0 +1,18 @@
+<div class="auth-container" @authPage>
+  <div class="header-content">
+    <div class="logo-wrapper animate-fade-in-up">
+
+      <div class="w-20 h-20 rounded-lg flex items-center justify-center">
+        <img src="/logo.png" alt="Logo" class="w-full h-full object-contain" />
+      </div>
+
+    </div>
+    <h2 class="auth-title">{{ 'AUTH.LOGIN_TITLE' | translate }}</h2>
+  </div>
+
+  <div class="auth-card" @cardSlide>
+    <div class="p-6">
+      <login-form></login-form>
+    </div>
+  </div>
+</div>

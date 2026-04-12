@@ -1,0 +1,37 @@
+<form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="space-y-6">
+
+    <div class="space-y-4">
+        <app-form-field [label]="'AUTH.FULL_NAME' | translate" type="text" id="name" placeholder="John Doe"
+            [control]="f.name"></app-form-field>
+
+        <app-form-field [label]="'AUTH.EMAIL' | translate" type="email" id="email" placeholder="you@example.com"
+            [control]="f.email"></app-form-field>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <app-form-field [label]="'AUTH.PASSWORD' | translate" type="password" id="password" placeholder="••••••••"
+                [control]="f.password"></app-form-field>
+
+            <app-form-field [label]="'AUTH.CONFIRM_PASSWORD' | translate" type="password" id="confirmPassword" placeholder="••••••••"
+                [control]="f.confirmPassword"></app-form-field>
+        </div>
+    </div>
+
+    @if (errorMessage) {
+    <div class="p-3 rounded-md bg-red-50 text-red-700 text-sm animate-fade-in">
+        {{ errorMessage }}
+    </div>
+    }
+
+    <app-auth-button type="submit" [loading]="isLoading" [disabled]="registerForm.invalid">
+        {{ 'AUTH.REGISTER_TITLE' | translate }}
+    </app-auth-button>
+
+    <div class="text-center mt-4">
+        <p class="text-sm text-gray-600">
+            {{ 'AUTH.HAVE_ACCOUNT' | translate }}
+            <a routerLink="/auth/login" class="font-medium text-blue-600 hover:text-blue-500 transition-colors">
+                {{ 'AUTH.SIGN_IN' | translate }}
+            </a>
+        </p>
+    </div>
+</form>

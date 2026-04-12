@@ -1,0 +1,194 @@
+<div class="upload-page">
+  <h1 class="text-2xl font-bold text-white mb-2">{{ 'DASHBOARD.UPLOAD.TITLE' | translate }}</h1>
+  <p class="text-slate-400 mb-6 max-w-2xl">
+    {{ 'DASHBOARD.UPLOAD.DESC' | translate }}
+  </p>
+
+  <form [formGroup]="uploadForm" (ngSubmit)="submit()" class="max-w-2xl space-y-6">
+    <div>
+      <label for="txfile" class="block text-sm font-medium text-slate-300 mb-2">{{ 'DASHBOARD.UPLOAD.FILE_LABEL' | translate }}</label>
+      <input
+        id="txfile"
+        type="file"
+        accept=".csv,.txt,text/csv,text/plain"
+        (change)="onFileChange($event)"
+        class="block w-full text-sm text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-slate-700 file:text-white hover:file:bg-slate-600"
+      />
+      @if (selectedFile(); as f) {
+        <p class="mt-2 text-sm text-slate-400">{{ 'DASHBOARD.UPLOAD.SELECTED' | translate }} {{ f.name }} ({{ (f.size / 1024).toFixed(1) }} KB, max {{ maxFileLabel }})</p>
+      }
+    </div>
+
+    <div>
+      <span class="block text-sm font-medium text-slate-300 mb-2">{{ 'DASHBOARD.UPLOAD.THRESHOLD' | translate }}</span>
+      <div class="flex gap-4">
+        <label class="inline-flex items-center gap-2 text-slate-300 cursor-pointer">
+          <input type="radio" formControlName="threshold" value="std" class="accent-blue-500" />
+          {{ 'DASHBOARD.UPLOAD.STD' | translate }}
+        </label>
+        <label class="inline-flex items-center gap-2 text-slate-300 cursor-pointer">
+          <input type="radio" formControlName="threshold" value="adj" class="accent-blue-500" />
+          {{ 'DASHBOARD.UPLOAD.ADJ' | translate }}
+        </label>
+      </div>
+    </div>
+
+    <div class="flex gap-3">
+      <button
+        type="submit"
+        [disabled]="loading()"
+        class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed font-semibold text-white transition-all shadow-[0_0_20px_rgba(37,99,235,0.3)]"
+      >
+        {{ loading() ? ('DASHBOARD.UPLOAD.BTN_UPLOADING' | translate) : ('DASHBOARD.UPLOAD.BTN_UPLOAD' | translate) }}
+      </button>
+      @if (result() || error()) {
+        <button
+          type="button"
+          (click)="reset()"
+          class="px-6 py-3 rounded-xl bg-slate-700 border border-slate-600 text-white font-medium hover:bg-slate-600 transition-all"
+        >
+          {{ 'DASHBOARD.UPLOAD.BTN_RESET' | translate }}
+        </button>
+      }
+    </div>
+  </form>
+
+  @if (error()) {
+    <div class="mt-6 p-4 rounded-xl bg-red-900/20 border border-red-800 text-red-300 max-w-2xl">
+      {{ error() }}
+    </div>
+  }
+
+  @if (result(); as batch) {
+    <div class="mt-8 space-y-6">
+
+      <!-- ═══ SUMMARY KPI CARDS ═══ -->
+      @if (analytics(); as stats) {
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div class="rounded-xl border border-slate-700 bg-slate-800/50 p-4 text-center">
+            <div class="text-2xl font-black text-white">{{ stats.total }}</div>
+            <div class="text-xs text-slate-400 font-medium mt-1">{{ 'DASHBOARD.UPLOAD.TOTAL_ANALYZED' | translate }}</div>
+          </div>
+          <div class="rounded-xl border border-emerald-900/40 bg-slate-800/50 p-4 text-center">
+            <div class="text-2xl font-black text-emerald-400">{{ stats.licit }}</div>
+            <div class="text-xs text-slate-400 font-medium mt-1">{{ 'DASHBOARD.UPLOAD.LICIT' | translate }}</div>
+          </div>
+          <div class="rounded-xl border border-red-900/40 bg-slate-800/50 p-4 text-center">
+            <div class="text-2xl font-black text-red-400">{{ stats.illicit }}</div>
+            <div class="text-xs text-slate-400 font-medium mt-1">{{ 'DASHBOARD.UPLOAD.ILLICIT' | translate }}</div>
+          </div>
+          <div class="rounded-xl border border-amber-900/40 bg-slate-800/50 p-4 text-center">
+            <div class="text-2xl font-black text-amber-400">{{ stats.highRisk }}</div>
+            <div class="text-xs text-slate-400 font-medium mt-1">{{ 'DASHBOARD.UPLOAD.HIGH_RISK' | translate }}</div>
+          </div>
+          <div class="rounded-xl border border-slate-700 bg-slate-800/50 p-4 text-center">
+            <div class="text-2xl font-black text-blue-400">{{ (stats.avgRisk * 100).toFixed(1) }}%</div>
+            <div class="text-xs text-slate-400 font-medium mt-1">{{ 'DASHBOARD.UPLOAD.AVG_RISK' | translate }}</div>
+          </div>
+          <div class="rounded-xl border border-slate-700 bg-slate-800/50 p-4 text-center">
+            <div class="text-2xl font-black text-rose-400">{{ (stats.maxRisk * 100).toFixed(1) }}%</div>
+            <div class="text-xs text-slate-400 font-medium mt-1">{{ 'DASHBOARD.UPLOAD.MAX_RISK' | translate }}</div>
+          </div>
+        </div>
+      }
+
+      <!-- ═══ RISK DISTRIBUTION HISTOGRAM ═══ -->
+      @if (histogram().length > 0) {
+        <div class="rounded-2xl border border-slate-700 bg-slate-800/50 p-6 shadow-xl">
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <h3 class="text-sm font-semibold text-slate-400 uppercase tracking-wider">{{ 'DASHBOARD.UPLOAD.RISK_DISTRIBUTION' | translate }}</h3>
+              <p class="text-xs text-slate-500 mt-1">{{ 'DASHBOARD.UPLOAD.RISK_DISTRIBUTION_DESC' | translate }}</p>
+            </div>
+            <button
+              (click)="exportReport()"
+              class="px-4 py-2 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 text-white text-sm font-medium transition-colors flex items-center gap-2 shadow-lg shadow-emerald-900/20">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m0 0l-4-4m4 4l4-4" />
+              </svg>
+              {{ 'DASHBOARD.UPLOAD.EXPORT' | translate }}
+            </button>
+          </div>
+          <div class="flex items-end justify-between gap-1.5 h-48 px-1">
+            @for (bar of histogram(); track bar.label) {
+              <div class="flex flex-col items-center flex-1 group relative h-full justify-end">
+                <!-- Count label -->
+                <span class="text-xs font-bold mb-1 transition-opacity"
+                  [class]="bar.isHighRisk ? 'text-rose-400' : bar.isMedRisk ? 'text-amber-400' : 'text-emerald-400'">
+                  {{ bar.count > 0 ? bar.count : '' }}
+                </span>
+                <!-- Bar -->
+                <div class="w-full rounded-t-md transition-all duration-500 group-hover:brightness-125 min-h-[2px]"
+                  [class]="bar.isHighRisk ? 'bg-gradient-to-t from-rose-600 to-rose-400' : bar.isMedRisk ? 'bg-gradient-to-t from-amber-600 to-amber-400' : 'bg-gradient-to-t from-emerald-600 to-emerald-400'"
+                  [style.height.%]="bar.pct">
+                </div>
+                <!-- X label -->
+                <div class="mt-2 text-[10px] text-slate-500 font-mono whitespace-nowrap">{{ bar.label }}</div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- ═══ TRIAGE DATA TABLE (sorted by risk) ═══ -->
+      @if (sortedResults().length > 0) {
+        <div class="rounded-2xl border border-slate-700 bg-slate-800/50 shadow-xl overflow-hidden">
+          <div class="flex items-center justify-between px-6 py-4 border-b border-slate-700">
+            <div>
+              <h3 class="text-sm font-semibold text-slate-400 uppercase tracking-wider">{{ 'DASHBOARD.UPLOAD.TRIAGE_TABLE' | translate }}</h3>
+              <p class="text-xs text-slate-500 mt-1">{{ 'DASHBOARD.UPLOAD.TRIAGE_TABLE_DESC' | translate }}</p>
+            </div>
+            <button (click)="toggleSort()"
+              class="px-3 py-1.5 rounded-lg bg-slate-700 text-xs text-slate-300 hover:bg-slate-600 transition border border-slate-600">
+              {{ 'DASHBOARD.UPLOAD.SORT_LABEL' | translate }} {{ sortBy() === 'risk' ? ('DASHBOARD.UPLOAD.SORT_RISK' | translate) : ('DASHBOARD.UPLOAD.SORT_TXID' | translate) }}
+            </button>
+          </div>
+          <div class="overflow-x-auto max-h-96 overflow-y-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-900/50 text-slate-400 uppercase text-xs sticky top-0">
+                <tr>
+                  <th class="px-4 py-3 w-8">#</th>
+                  <th class="px-4 py-3">{{ 'DASHBOARD.UPLOAD.TABLE_TXID' | translate }}</th>
+                  <th class="px-4 py-3 text-right">{{ 'DASHBOARD.UPLOAD.TABLE_RISK' | translate }}</th>
+                  <th class="px-4 py-3 text-center">{{ 'DASHBOARD.UPLOAD.TABLE_PREDICTION' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of sortedResults(); track row.txid; let i = $index) {
+                  <tr class="border-t border-slate-700/50 hover:bg-slate-800/80 transition-colors">
+                    <td class="px-4 py-2.5 text-slate-500 text-xs">{{ i + 1 }}</td>
+                    <td class="px-4 py-2.5 font-mono text-xs text-slate-300 break-all max-w-[20rem]">{{ row.txid }}</td>
+                    <td class="px-4 py-2.5 text-right">
+                      <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border text-xs font-bold" [class]="riskBadgeClass(row.risk_score)">
+                        {{ (row.risk_score * 100).toFixed(1) }}%
+                      </span>
+                    </td>
+                    <td class="px-4 py-2.5 text-center">
+                      <span class="font-semibold text-xs"
+                        [class.text-red-400]="predictionLabel(row.classification) === 'Illicit'"
+                        [class.text-emerald-400]="predictionLabel(row.classification) === 'Licit'">
+                        {{ predictionLabel(row.classification) }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+
+      <!-- ═══ ERRORS ═══ -->
+      @if (batch.errors.length) {
+        <div class="rounded-xl border border-amber-800/50 bg-amber-900/10 p-4">
+          <h3 class="text-amber-200 font-semibold mb-2">{{ 'DASHBOARD.UPLOAD.ERRORS' | translate }}</h3>
+          <ul class="text-sm text-amber-100/90 space-y-1">
+            @for (e of batch.errors; track e.txid) {
+              <li><span class="font-mono text-xs">{{ e.txid }}</span> — {{ e.detail }}</li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+  }
+</div>

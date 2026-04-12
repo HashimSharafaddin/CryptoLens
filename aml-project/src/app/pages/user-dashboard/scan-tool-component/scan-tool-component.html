@@ -1,0 +1,239 @@
+<!--
+  Transaction Scan: TXID input (Reactive Form) and Analyze button.
+  After analysis, shows:
+  1. Risk Score Gauge (half-circle SVG)
+  2. Model Breakdown Bar Chart
+  3. Summary classification card
+-->
+<div class="scan-page">
+  <h1 class="text-2xl font-bold text-white mb-2">{{ 'DASHBOARD.SCAN.TITLE' | translate }}</h1>
+  <p class="text-slate-400 mb-8">{{ 'DASHBOARD.SCAN.DESC' | translate }}</p>
+
+  <form [formGroup]="scanForm" (ngSubmit)="submit()" class="max-w-2xl space-y-4">
+    <div>
+      <label for="txid" class="block text-sm font-medium text-slate-300 mb-2">{{ 'DASHBOARD.SCAN.TXID' | translate }}</label>
+      <input
+        id="txid"
+        type="text"
+        formControlName="txid"
+        [placeholder]="'DASHBOARD.SCAN.PLACEHOLDER' | translate"
+        class="w-full px-4 py-3 rounded-lg bg-slate-800 border border-slate-600 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm"
+        autocomplete="off"
+      />
+      @if (txidControl.invalid && txidControl.touched) {
+        <p class="mt-1 text-sm text-red-400">
+          @if (txidControl.errors?.['required']) {
+            {{ 'DASHBOARD.SCAN.REQUIRED' | translate }}
+          } @else if (txidControl.errors?.['minlength'] || txidControl.errors?.['maxlength'] || txidControl.errors?.['pattern']) {
+            {{ 'DASHBOARD.SCAN.EXACT_64' | translate }}
+          }
+        </p>
+      }
+    </div>
+
+    <div class="flex gap-3">
+      <button
+        type="submit"
+        [disabled]="loading()"
+        class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed font-semibold text-white transition-all shadow-[0_0_20px_rgba(37,99,235,0.3)]"
+      >
+        {{ loading() ? ('DASHBOARD.SCAN.ANALYZING' | translate) : ('DASHBOARD.SCAN.SCAN_BTN' | translate) }}
+      </button>
+      @if (result() || error()) {
+        <button
+          type="button"
+          (click)="reset()"
+          class="px-6 py-3 rounded-xl bg-slate-700 border border-slate-600 text-white font-medium hover:bg-slate-600 transition-all"
+        >
+          {{ 'DASHBOARD.SCAN.NEW_SCAN' | translate }}
+        </button>
+      }
+    </div>
+  </form>
+
+  @if (error()) {
+    <div class="mt-6 p-4 rounded-xl bg-red-900/20 border border-red-800 text-red-300">
+      {{ error() }}
+    </div>
+  }
+
+  @if (result(); as res) {
+    @let main = mainResult(res);
+    @if (main) {
+      <div class="mt-8 space-y-6">
+
+        <!-- ═══ TOP ROW: Risk Gauge + Classification Card ═══ -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+          <!-- 1. Risk Score Gauge (SVG half-circle) -->
+          <div class="rounded-2xl border border-slate-700 bg-slate-800/50 p-6 shadow-xl flex flex-col items-center">
+            <h3 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">{{ 'DASHBOARD.SCAN.RISK_ASSESSMENT' | translate }}</h3>
+            <div class="relative w-52 h-28">
+              <svg viewBox="0 0 200 110" class="w-full h-full">
+                <!-- Background arc -->
+                <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#334155" stroke-width="14" stroke-linecap="round"/>
+                <!-- Colored arc (risk level) -->
+                @if (main.riskScore > 0) {
+                  <path [attr.d]="gaugePath(main.riskScore)" fill="none" [attr.stroke]="gaugeColor(main.riskScore)" stroke-width="14" stroke-linecap="round"
+                    class="transition-all duration-1000" style="filter: drop-shadow(0 0 8px currentColor)"/>
+                }
+                <!-- Center text -->
+                <text x="100" y="88" text-anchor="middle" class="text-3xl font-black" [attr.fill]="gaugeColor(main.riskScore)" style="font-size:28px; font-weight:900">
+                  {{ (main.riskScore * 100).toFixed(1) }}%
+                </text>
+                <text x="100" y="106" text-anchor="middle" fill="#94a3b8" style="font-size:10px">{{ 'DASHBOARD.SCAN.RISK_SCORE_LABEL' | translate }}</text>
+                <!-- Scale labels -->
+                <text x="16" y="108" fill="#64748b" style="font-size:9px">0%</text>
+                <text x="174" y="108" fill="#64748b" style="font-size:9px">100%</text>
+              </svg>
+            </div>
+            <!-- Confidence badge -->
+            @if (res.aiClassification?.confidence) {
+              <div class="mt-3 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border"
+                [class]="res.aiClassification?.confidence === 'Very High' || res.aiClassification?.confidence === 'High'
+                  ? 'border-emerald-500/30 text-emerald-400 bg-emerald-500/10'
+                  : res.aiClassification?.confidence === 'Medium'
+                    ? 'border-amber-500/30 text-amber-400 bg-amber-500/10'
+                    : 'border-red-500/30 text-red-400 bg-red-500/10'">
+                {{ 'DASHBOARD.SCAN.CONFIDENCE' | translate }}: {{ res.aiClassification?.confidence }}
+              </div>
+            }
+          </div>
+
+          <!-- Classification Card -->
+          <div class="rounded-2xl border border-slate-700 bg-slate-800/50 p-6 shadow-xl flex flex-col justify-center">
+            <h3 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">{{ 'DASHBOARD.SCAN.CLASSIFICATION_RESULT' | translate }}</h3>
+            <div class="space-y-4">
+              <!-- Prediction badge -->
+              <div class="flex items-center gap-3">
+                <div class="w-14 h-14 rounded-xl flex items-center justify-center border"
+                  [class]="main.prediction === 'illicit'
+                    ? 'bg-red-900/30 border-red-800/30 text-red-400'
+                    : 'bg-emerald-900/30 border-emerald-800/30 text-emerald-400'">
+                  @if (main.prediction === 'illicit') {
+                    <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                  } @else {
+                    <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                  }
+                </div>
+                <div>
+                  <div class="text-xs text-slate-500 font-medium">{{ 'DASHBOARD.SCAN.CLASS' | translate }}</div>
+                  <div class="text-2xl font-black"
+                    [class.text-red-400]="main.prediction === 'illicit'"
+                    [class.text-emerald-400]="main.prediction === 'licit'">
+                    {{ main.prediction === 'licit' ? ('DASHBOARD.SCAN.LICIT_LABEL' | translate) : ('DASHBOARD.SCAN.ILLICIT_LABEL' | translate) }}
+                  </div>
+                </div>
+              </div>
+
+              <!-- TXID -->
+              <div>
+                <span class="text-xs text-slate-500 font-medium">{{ 'DASHBOARD.SCAN.TRANSACTION_ID' | translate }}</span>
+                <div class="text-xs font-mono text-slate-300 break-all mt-1 bg-slate-900/50 p-2 rounded-lg border border-slate-700/50">{{ res.txid }}</div>
+              </div>
+
+              <!-- Mode badge -->
+              @if (res.aiClassification?.mode) {
+                <div class="flex items-center gap-2">
+                  <span class="text-xs text-slate-500">{{ 'DASHBOARD.SCAN.ANALYSIS_MODE' | translate }}</span>
+                  <span class="text-xs px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20 font-medium">
+                    {{ res.aiClassification?.mode === 'elliptic_exact' ? ('DASHBOARD.SCAN.MODE_ELLIPTIC' | translate) : ('DASHBOARD.SCAN.MODE_APPROXIMATE' | translate) }}
+                  </span>
+                </div>
+              }
+
+              @if (res.inferenceTimeMs != null) {
+                <p class="text-slate-500 text-xs">{{ 'DASHBOARD.SCAN.INFERENCE_TIME' | translate }} {{ res.inferenceTimeMs }} ms</p>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ 2. Model Breakdown Bar Chart ═══ -->
+        @if (modelEntries(res).length > 0) {
+          <div class="rounded-2xl border border-slate-700 bg-slate-800/50 p-6 shadow-xl">
+            <div class="flex items-center justify-between mb-6">
+              <div>
+                <h3 class="text-sm font-semibold text-slate-400 uppercase tracking-wider">{{ 'DASHBOARD.SCAN.MODEL_BREAKDOWN' | translate }}</h3>
+                <p class="text-xs text-slate-500 mt-1">{{ 'DASHBOARD.SCAN.MODEL_BREAKDOWN_DESC' | translate }}</p>
+              </div>
+              <div class="flex items-center gap-3 text-xs">
+                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> {{ 'DASHBOARD.SCAN.LOW_RISK' | translate }}</div>
+                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> {{ 'DASHBOARD.SCAN.MEDIUM_RISK' | translate }}</div>
+                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> {{ 'DASHBOARD.SCAN.HIGH_RISK' | translate }}</div>
+              </div>
+            </div>
+            <div class="space-y-4">
+              @for (entry of modelEntries(res); track entry.name) {
+                <div class="group">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-sm font-semibold text-slate-300">{{ entry.name }}</span>
+                    <span class="text-sm font-mono font-bold" [style.color]="barColorHex(entry.prob)">
+                      {{ (entry.prob * 100).toFixed(1) }}%
+                    </span>
+                  </div>
+                  <div class="h-3.5 bg-slate-700/50 rounded-full overflow-hidden relative">
+                    <div
+                      class="h-full rounded-full transition-all duration-1000 ease-out relative overflow-hidden"
+                      [class]="barColor(entry.prob)"
+                      [style.width.%]="entry.prob * 100">
+                      <div class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    </div>
+                    <!-- Threshold marker -->
+                    @if (res.aiClassification?.thresholdValue) {
+                      <div class="absolute top-0 bottom-0 w-0.5 bg-white/50"
+                        [style.left.%]="(res.aiClassification?.thresholdValue ?? 0) * 100"
+                        [title]="'DASHBOARD.SCAN.THRESHOLD_LABEL' | translate"></div>
+                    }
+                  </div>
+                </div>
+              }
+              <!-- Ensemble row (highlighted) -->
+              <div class="pt-3 mt-2 border-t border-slate-700">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-sm font-black text-white">{{ 'DASHBOARD.SCAN.ENSEMBLE_WEIGHTED' | translate }}</span>
+                  <span class="text-sm font-mono font-black" [style.color]="barColorHex(main.riskScore)">
+                    {{ (main.riskScore * 100).toFixed(1) }}%
+                  </span>
+                </div>
+                <div class="h-4 bg-slate-700/50 rounded-full overflow-hidden relative">
+                  <div
+                    class="h-full rounded-full transition-all duration-1000 ease-out"
+                    [class]="barColor(main.riskScore)"
+                    [style.width.%]="main.riskScore * 100"
+                    style="box-shadow: 0 0 12px currentColor">
+                  </div>
+                  @if (res.aiClassification?.thresholdValue) {
+                    <div class="absolute top-0 bottom-0 w-0.5 bg-white/60"
+                      [style.left.%]="(res.aiClassification?.thresholdValue ?? 0) * 100"
+                      [title]="'DASHBOARD.SCAN.THRESHOLD_LABEL' | translate">
+                      <span class="absolute -top-5 left-1/2 -translate-x-1/2 text-[9px] text-white/60 whitespace-nowrap">{{ 'DASHBOARD.SCAN.THRESHOLD_LABEL' | translate }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- ═══ 3. Analysis Mode Disclaimer ═══ -->
+        @if (res.aiClassification?.mode === 'real_bitcoin_approximate') {
+          <div class="rounded-2xl border border-amber-800/40 bg-amber-900/10 p-4 flex items-start gap-3">
+            <svg class="w-5 h-5 text-amber-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <div class="text-sm text-amber-200/80">
+              <strong class="text-amber-300">{{ 'DASHBOARD.SCAN.APPROXIMATE_MODE_TITLE' | translate }}</strong>
+              {{ 'DASHBOARD.SCAN.APPROXIMATE_MODE_DESC' | translate }}
+            </div>
+          </div>
+        }
+
+      </div>
+    } @else {
+      <div class="mt-8 rounded-xl border border-slate-700 bg-slate-800/50 p-6 shadow-lg">
+        <p class="text-slate-400">{{ 'DASHBOARD.SCAN.NO_RESULT' | translate }}</p>
+      </div>
+    }
+  }
+</div>

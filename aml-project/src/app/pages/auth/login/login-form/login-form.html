@@ -1,0 +1,40 @@
+<form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+
+  <div class="form-fields">
+    <app-form-field [label]="'AUTH.EMAIL' | translate" type="email" id="email" placeholder="you@example.com"
+      [control]="f.email"></app-form-field>
+
+    <div class="password-group">
+      <app-form-field [label]="'AUTH.PASSWORD' | translate" type="password" id="password" placeholder="••••••••"
+        [control]="f.password"></app-form-field>
+
+      <div class="forgot-password">
+        <a routerLink="/auth/forgot-password">
+          {{ 'AUTH.FORGOT_PASSWORD' | translate }}
+        </a>
+      </div>
+    </div>
+  </div>
+
+  @if (errorMessage) {
+  <div class="error-banner">
+    {{ errorMessage }}
+  </div>
+  }
+
+  <div class="actions">
+    <app-auth-button type="submit" [loading]="isLoading"
+      [disabled]="loginForm.invalid && (f.email.touched || f.password.touched)">
+      {{ 'AUTH.SIGN_IN' | translate }}
+    </app-auth-button>
+
+    <div class="signup-prompt">
+      <p>
+        {{ 'AUTH.NO_ACCOUNT' | translate }}
+        <a routerLink="/auth/register">
+          {{ 'AUTH.SIGN_UP' | translate }}
+        </a>
+      </p>
+    </div>
+  </div>
+</form>
