@@ -110,8 +110,8 @@
       "TITLE": "نظرة عامة",
       "DESC": "مرحباً بك في لوحة تحكم الامتثال الذكية.",
       "TOTAL": "إجمالي الفحوصات",
-      "LICIT": "الشرعية",
-      "ILLICIT": "المشبوهة",
+      "LICIT": "شرعية",
+      "ILLICIT": "مشبوهة",
       "PERIOD": "الفترة",
       "LOADING": "جاري التحميل...",
       "QUICK_SCAN_PLACEHOLDER": "أدخل معرف المعاملة (TXID) لفحص سريع...",
@@ -150,22 +150,45 @@
       "LOW_RISK": "خطر منخفض",
       "MEDIUM_RISK": "متوسط",
       "HIGH_RISK": "خطر عالي",
-      "ENSEMBLE_WEIGHTED": "المجمّع (مرجّح)",
-      "THRESHOLD_LABEL": "العتبة",
+      "ENSEMBLE_WEIGHTED": "النتيجة النهائية (مُرجّحة)",
+      "THRESHOLD_LABEL": "المعيار",
       "LICIT_LABEL": "شرعية",
       "ILLICIT_LABEL": "مشبوهة",
       "APPROXIMATE_MODE_TITLE": "وضع تقريبي:",
       "APPROXIMATE_MODE_DESC": "تم تحليل هذه المعاملة باستخدام بيانات البلوكشين الحية. يستخدم مجموعة بيانات Elliptic سمات مجهولة لا يمكن إعادة بنائها بالكامل، لذا تعتبر هذه النتيجة مؤشراً استرشادياً للمخاطر وليست تصنيفاً نهائياً. للحصول على نتائج دقيقة، استخدم معرف Elliptic.",
-      "NO_RESULT": "لا توجد نتيجة تصنيف في الاستجابة."
+      "NO_RESULT": "لا توجد نتيجة تصنيف في الاستجابة.",
+      "FEATURE_IMPACT": "مؤشرات الذكاء الاصطناعي: الخصائص الرئيسية",
+      "REDUCES_RISK": "يقلل المخاطر",
+      "NEUTRAL": "محايد",
+      "INCREASES_RISK": "يزيد المخاطر",
+      "NEIGHBORHOOD_TITLE": "شبكة الارتباطات (الرسم الشبكي)",
+      "TRACED_FLOW": "تتبع تدفق البيتكوين (التبعات المالية)",
+      "FEATURES": {
+        "MAX_OUT_BTC": "الحد الأقصى للصادر (BTC)",
+        "TOTAL_OUT_BTC": "إجمالي المبالغ الصادرة",
+        "MEAN_OUT_BTC": "متوسط المبالغ الصادرة",
+        "LOG_TOTAL_OUT": "مقياس حجم التدفق",
+        "MAX_IN_BTC": "الحد الأقصى للوارد (BTC)",
+        "TOTAL_IN_BTC": "إجمالي المبالغ الواردة",
+        "TIMESTAMP": "الجدول الزمني للتحليل",
+        "BEHAVIORAL_INDICATOR": "مؤشر سلوكي رقم {{num}}"
+      },
+      "MS": "ملي ثانية",
+      "CONFIDENCE_LEVELS": {
+        "Very High": "مرتفع جداً",
+        "High": "مرتفع",
+        "Medium": "متوسط",
+        "Low": "منخفض"
+      }
     },
     "UPLOAD": {
       "TITLE": "فحص مجمع (Batch Upload)",
       "DESC": "ارفع ملف .csv أو .txt يحتوي على مجموعة من المعرفات (TXIDs). سيقوم السيرفر بإرسالها لمحرك الـ AI.",
       "FILE_LABEL": "ملف المعاملات",
       "SELECTED": "تم اختيار:",
-      "THRESHOLD": "عتبة التصنيف",
-      "STD": "القياسي (محسن لدقة F1)",
-      "ADJ": "المعدل بالكثافة",
+      "THRESHOLD": "معيار تحديد الاشتباه",
+      "STD": "الوضع المتوازن (الافتراضي)",
+      "ADJ": "التفتيش العميق (للشبكات المعقدة)",
       "DRAG_DROP": "اسحب وافلت ملف الـ CSV هنا",
       "RESULTS": "نتائج المعالجة",
       "BTN_UPLOAD": "رفع وفحص",
@@ -175,8 +198,8 @@
       "REQ": "الطلبات:",
       "SUCC": "تمت بنجاح:",
       "FAIL": "فشلت:",
-      "THRESH": "العتبة المستخدمة:",
-      "EXPORT": "تصدير SAR (CSV)",
+      "THRESH": "المعيار المستخدم:",
+      "EXPORT": "تصدير (CSV)",
       "ERRORS": "الصفوف المرفوضة",
       "TOTAL_ANALYZED": "إجمالي التحليلات",
       "LICIT": "شرعية",
@@ -193,7 +216,13 @@
       "SORT_LABEL": "ترتيب:",
       "TABLE_TXID": "معرف المعاملة",
       "TABLE_RISK": "الخطورة",
-      "TABLE_PREDICTION": "التصنيف"
+      "TABLE_PREDICTION": "التصنيف",
+      "EXPORT_HEADERS": {
+        "TXID": "معرف المعاملة (TXID)",
+        "RISK": "مستوى الخطورة",
+        "PREDICTION": "التنبيه / التصنيف",
+        "DATE": "تاريخ الفحص"
+      }
     },
     "HISTORY": {
       "TITLE": "سجل الفحوصات",
@@ -267,6 +296,38 @@
       "PASSWORD_MIN_LENGTH": "يجب أن تتكون الكلمة من 6 أحرف على الأقل.",
       "UPDATE_SUCCESS": "تم تحديث كلمة المرور بنجاح!",
       "UPDATE_ERROR": "فشل تحديث كلمة المرور."
+    },
+    "GRAPH": {
+      "FIT": "ملاءمة الشاشة",
+      "ZOOM_IN": "تكبير",
+      "ZOOM_OUT": "تصغير",
+      "PIVOTING": "جاري تحليل السلسلة...",
+      "LEGEND_RISK": "مستوى المخاطر",
+      "LEGEND_TYPE": "نوع العقدة",
+      "LEGEND_SIZE": "حجم العقدة",
+      "RISK_LOW": "شرعي (< 30%)",
+      "RISK_MEDIUM": "مشبوه (30-70%)",
+      "RISK_HIGH": "غير شرعي (> 70%)",
+      "TARGET": "المعاملة المستهدفة",
+      "INPUT": "المدخلات",
+      "OUTPUT": "المخرجات",
+      "SIZE_HINT": "يتناسب مع حجم الـ BTC",
+      "TT_TXID": "معرف المعاملة",
+      "TT_RISK": "درجة المخاطر",
+      "TT_VOLUME": "إجمالي الحجم",
+      "TT_ENTITY": "الكيان",
+      "TT_PIVOT": "انقر مرتين لتتبع التحليل",
+      "TYPE_TARGET": "المعاملة الرئيسية",
+      "TYPE_INPUT": "معاملة مدخلة",
+      "TYPE_OUTPUT": "عنوان مخرجات",
+      "FLOW": "تدفق بيتكوين"
+    },
+    "COMMON": {
+      "WARNING": "تحذير",
+      "APPROXIMATE_MODE_TITLE_EN": "Approximate Mode:",
+      "APPROXIMATE_MODE_TITLE_AR": "وضع تقريبي:",
+      "APPROXIMATE_MODE_DESC_EN": "This result is an indicative risk score based on real-time blockchain data.",
+      "APPROXIMATE_MODE_DESC_AR": "هذه النتيجة هي مؤشر للمخاطر بناءً على بيانات البلوكشين الفورية."
     }
   }
 }

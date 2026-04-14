@@ -1,21 +1,27 @@
 import { Component, inject, signal, computed } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { DashboardApiService } from '../../../core/dashboard/dashboard-api.service';
 import { getErrorMessage } from '../../../core/http/http-error.helper';
 import type { BatchTransactionsUploadResultDto, BatchTxRowDto } from '../../../core/dashboard/dashboard-api.models';
 import { CommonModule } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { NetworkGraphComponent } from '../../../shared/network-graph/network-graph.component';
+import { FeatureNamePipe } from '../../../shared/pipes/feature-name.pipe';
 
 @Component({
   selector: 'app-transactions-upload-component',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslateModule, CommonModule],
+  imports: [ReactiveFormsModule, TranslateModule, CommonModule, NetworkGraphComponent, FeatureNamePipe],
   templateUrl: './transactions-upload-component.html',
   styleUrl: './transactions-upload-component.scss',
 })
 export class TransactionsUploadComponent {
+  protected readonly Math = Math;
   private readonly fb = inject(FormBuilder);
   private readonly dashboardApi = inject(DashboardApiService);
+  private readonly router = inject(Router);
+  private readonly translate = inject(TranslateService);
 
   readonly maxFileLabel = '10 MB';
 
@@ -28,6 +34,9 @@ export class TransactionsUploadComponent {
   loading = signal(false);
   error = signal<string | null>(null);
   result = signal<BatchTransactionsUploadResultDto | null>(null);
+  
+  /** Currently expanded transaction for deep investigation */
+  expandedTxid = signal<string | number | null>(null);
 
   /** Sort order for the triage table: 'risk' (default) or 'txid' */
   sortBy = signal<'risk' | 'txid'>('risk');
@@ -146,11 +155,16 @@ export class TransactionsUploadComponent {
 
     const illicitTxs = res.results.filter(r => this.predictionLabel(r.classification) === 'Illicit');
     if (illicitTxs.length === 0) {
-      alert('No illicit transactions found to export.');
+      alert(this.router.url.includes('ar') ? 'لم يتم العثور على عمليات غير شرعية لتصديرها.' : 'No illicit transactions found to export.');
       return;
     }
 
-    const headers = ['TXID', 'Risk Score', 'Prediction', 'Date Analyzed'];
+    const headers = [
+      this.translate.instant('DASHBOARD.UPLOAD.EXPORT_HEADERS.TXID'),
+      this.translate.instant('DASHBOARD.UPLOAD.EXPORT_HEADERS.RISK'),
+      this.translate.instant('DASHBOARD.UPLOAD.EXPORT_HEADERS.PREDICTION'),
+      this.translate.instant('DASHBOARD.UPLOAD.EXPORT_HEADERS.DATE')
+    ];
     const rows = illicitTxs.map(r => [
       r.txid,
       (r.risk_score * 100).toFixed(2) + '%',
@@ -171,5 +185,34 @@ export class TransactionsUploadComponent {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+  }
+
+  toggleExpand(txid: string | number): void {
+    if (this.expandedTxid() === txid) {
+       this.expandedTxid.set(null);
+    } else {
+       this.expandedTxid.set(txid);
+    }
+  }
+
+  // ── Gauge helpers ──
+  gaugeColor(pct: number): string {
+    if (pct >= 0.7) return '#ef4444';
+    if (pct >= 0.4) return '#f59e0b';
+    return '#22c55e';
+  }
+
+  // ── XAI helpers (extracted from row classification) ──
+  topFeatures(row: BatchTxRowDto) {
+    const explainability = row.classification?.['explainability'] as any;
+    return explainability?.top_features ?? [];
+  }
+
+  neighborhood(row: BatchTxRowDto) {
+    return (row.classification?.['graph_data'] as any) ?? { nodes: [], edges: [] };
+  }
+
+  navigateToPivotedScan(txid: string): void {
+    this.router.navigate(['/user/dashboard/scan'], { queryParams: { txid } });
   }
 }

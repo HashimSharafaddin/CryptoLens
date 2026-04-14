@@ -1,21 +1,26 @@
-import { Component, inject, signal, computed } from '@angular/core';
+import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { DashboardApiService } from '../../../core/dashboard/dashboard-api.service';
 import { getErrorMessage } from '../../../core/http/http-error.helper';
 import type { AnalysisResultDto } from '../../../core/dashboard/dashboard-api.models';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
+import { NetworkGraphComponent } from '../../../shared/network-graph/network-graph.component';
+import { FeatureNamePipe } from '../../../shared/pipes/feature-name.pipe';
 
 @Component({
   selector: 'app-scan-tool-component',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslateModule, CommonModule],
+  imports: [ReactiveFormsModule, TranslateModule, CommonModule, NetworkGraphComponent, FeatureNamePipe],
   templateUrl: './scan-tool-component.html',
   styleUrl: './scan-tool-component.scss',
 })
-export class ScanToolComponent {
+export class ScanToolComponent implements OnInit {
+  protected readonly Math = Math;
   private readonly fb = inject(FormBuilder);
   private readonly dashboardApi = inject(DashboardApiService);
+  private readonly route = inject(ActivatedRoute);
 
   scanForm = this.fb.nonNullable.group({
     txid: [
@@ -32,6 +37,14 @@ export class ScanToolComponent {
   result = signal<AnalysisResultDto | null>(null);
   loading = signal(false);
   error = signal<string | null>(null);
+
+  ngOnInit(): void {
+    const txid = this.route.snapshot.queryParamMap.get('txid');
+    if (txid) {
+      this.scanForm.patchValue({ txid });
+      this.submit();
+    }
+  }
 
   get txidControl() {
     return this.scanForm.controls.txid;
@@ -56,6 +69,11 @@ export class ScanToolComponent {
         this.loading.set(false);
       },
     });
+  }
+
+  pivotAnalysis(txid: string): void {
+    this.scanForm.patchValue({ txid });
+    this.submit();
   }
 
   reset(): void {
@@ -105,5 +123,14 @@ export class ScanToolComponent {
     if (prob >= 0.7) return '#ef4444';
     if (prob >= 0.4) return '#f59e0b';
     return '#22c55e';
+  }
+
+  // ── XAI helpers ──
+  topFeatures(result: AnalysisResultDto) {
+    return result.aiClassification?.explainability?.top_features ?? [];
+  }
+
+  neighborhood(result: AnalysisResultDto) {
+    return result.aiClassification?.graph_data ?? { nodes: [], edges: [] };
   }
 }

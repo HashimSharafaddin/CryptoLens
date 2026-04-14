@@ -5,10 +5,12 @@ Run: uvicorn main:app --host 0.0.0.0 --port 8000
 
 from __future__ import annotations
 
+import asyncio
 import csv
 import io
 import logging
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Literal
@@ -27,7 +29,7 @@ if not _AML_DATA.is_dir():
 if str(_AML_DATA) not in sys.path:
     sys.path.insert(0, str(_AML_DATA))
 
-from bitcoin_txid_classifier import AMLClassifier  # noqa: E402
+from bitcoin_txid_classifier import AMLClassifier, HydrationError  # noqa: E402
 
 _classifier: AMLClassifier | None = None
 
@@ -75,6 +77,16 @@ def analyze_transaction(body: AnalyzeTransactionRequest) -> dict[str, Any]:
         )
     try:
         result = _classifier.classify(body.txid.strip(), threshold=body.threshold)
+    except HydrationError as e:
+        raise HTTPException(
+            status_code=e.status_code,
+            detail={
+                "error_type": "LiveHydrationFailed",
+                "message": e.message,
+                "source": e.source,
+                "action": "Ensure the TXID is correct and confirmed on the mainnet."
+            }
+        ) from e
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
     except FileNotFoundError as e:
@@ -170,26 +182,35 @@ async def analyze_transactions_file(
             detail="No transaction IDs found. Use a column named txid, or one TXID per line (64 hex or Elliptic id).",
         )
 
-    results: list[dict[str, Any]] = []
-    errors: list[dict[str, Any]] = []
-
-    for txid in txids:
+    # 1. Intelligent Routing: Separate into Known and Unknown batches
+    known_txids, unknown_txids = _classifier.classify_batch(txids, threshold=threshold)
+    
+    # 2. Parallel Processing Path
+    async def process_one(tid: str | int):
         try:
-            result = _classifier.classify(txid.strip(), threshold=threshold)
-            risk = float(result["ensemble_probability"])
-            results.append(
-                {
-                    "txid": result.get("txid", txid),
-                    "risk_score": risk,
-                    "classification": result,
-                    "error": None,
-                }
-            )
-        except ValueError as e:
-            errors.append({"txid": txid, "detail": str(e)})
-        except Exception as e:  # pragma: no cover
-            logger.exception("classify failed for %s", txid)
-            errors.append({"txid": txid, "detail": str(e)})
+            # Use to_thread to keep the event loop responsive during heavy model/API calls
+            res = await asyncio.to_thread(_classifier.classify, tid, threshold)
+            risk = float(res["ensemble_probability"])
+            return {
+                "txid": res.get("txid", tid),
+                "risk_score": risk,
+                "classification": res,
+                "error": None,
+            }
+        except Exception as e:
+            logger.exception("classify failed for %s", tid)
+            return {"txid": tid, "error": str(e)}
+
+    # Process all TXIDs in parallel
+    tasks = [process_one(tid) for tid in (known_txids + unknown_txids)]
+    all_results = await asyncio.gather(*tasks)
+
+    results = [r for r in all_results if r.get("error") is None]
+    errors = [r for r in all_results if r.get("error") is not None]
+
+    # Map the "error" field to "detail" to match expected frontend structure
+    for e in errors:
+        e["detail"] = e.pop("error")
 
     return jsonable_encoder(
         {

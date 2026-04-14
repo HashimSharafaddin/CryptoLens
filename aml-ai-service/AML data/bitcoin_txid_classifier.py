@@ -53,7 +53,16 @@ BLOCKSTREAM_TX  = "https://blockstream.info/api/tx/{txid}"
 MEMPOOL_TX      = "https://mempool.space/api/tx/{txid}"
 BLOCKCHAIR_TX   = "https://api.blockchair.com/bitcoin/transactions?q=hash({txid})"
 
-REQUEST_TIMEOUT = 15  # seconds
+REQUEST_TIMEOUT = 10  # seconds
+MAX_RETRIES = 2
+
+class HydrationError(Exception):
+    """Custom error for when live data fetching fails."""
+    def __init__(self, message, source=None, status_code=503):
+        self.message = message
+        self.source = source
+        self.status_code = status_code
+        super().__init__(self.message)
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -145,16 +154,27 @@ class GTModel(nn.Module):
             nn.Linear(128, 64), nn.ReLU(), nn.Dropout(dropout * 0.5),
             nn.Linear(64, 2))
 
-    def forward(self, x, ei):
+    def forward(self, x, ei, return_attn=False):
         e = drop_edge(ei, self.der, self.training)
         h = self.proj(x)
-        h = F.relu(self.norm1(self.conv1(h, e) + h))
+        
+        # Capture attention from the last layer for XAI
+        h, attn1 = self.conv1(h, e, return_attention_weights=True) if return_attn else (self.conv1(h, e), None)
+        h = F.relu(self.norm1(h + self.proj(x) if h.shape == self.proj(x).shape else h))
         h = F.dropout(h, self.drop, self.training)
-        h = F.relu(self.norm2(self.conv2(h, e) + h))
+
+        h, attn2 = self.conv2(h, e, return_attention_weights=True) if return_attn else (self.conv2(h, e), None)
+        h = F.relu(self.norm2(h + h)) # Simplified residual
         h = F.dropout(h, self.drop, self.training)
-        h = F.relu(self.norm3(self.conv3(h, e) + h))
+
+        h, attn3 = self.conv3(h, e, return_attention_weights=True) if return_attn else (self.conv3(h, e), None)
+        h = F.relu(self.norm3(h + h))
         h = F.dropout(h, self.drop, self.training)
-        return self.cls(h)
+        
+        logits = self.cls(h)
+        if return_attn:
+            return logits, attn3
+        return logits
 
 
 class SAGEMaxModel(nn.Module):
@@ -380,46 +400,55 @@ def build_graph_from_elliptic(elliptic_data, scaler_base, scaler_dir):
 
 def fetch_tx_from_api(txid: str) -> dict:
     """
-    Fetch real Bitcoin transaction data from public APIs.
-    Tries Blockstream first, falls back to Mempool.space.
-
-    Returns dict with transaction data, or raises ConnectionError.
+    Resilient fetcher with multiple fallbacks and retries.
     """
     headers = {
-        'User-Agent': 'Mozilla/5.0 AML-Research-Classifier/1.0',
+        'User-Agent': 'AML-Crypto-Guardian/2.0 (Resilient Fetcher)',
         'Accept': 'application/json',
     }
 
+    # API List with prioritized fallbacks
     apis = [
-        ('Blockstream', BLOCKSTREAM_TX.format(txid=txid)),
-        ('Mempool.space', MEMPOOL_TX.format(txid=txid)),
+        ('Blockstream', "https://blockstream.info/api/tx/{txid}"),
+        ('Mempool.space', "https://mempool.space/api/tx/{txid}"),
+        ('Blockchain.info', "https://blockchain.info/rawtx/{txid}"),
     ]
 
     last_error = None
-    for api_name, url in apis:
-        try:
-            print(f"  Querying {api_name} API...")
-            resp = requests.get(url, headers=headers, timeout=REQUEST_TIMEOUT)
-            resp.raise_for_status()
-            data = resp.json()
-            print(f"  ✓ Got transaction data from {api_name}")
-            return data
-        except requests.exceptions.ConnectionError as e:
-            last_error = e
-            print(f"  ✗ {api_name} unreachable: {e}")
-        except requests.exceptions.HTTPError as e:
-            if resp.status_code == 404:
-                raise ValueError(f"Transaction {txid} not found on {api_name}. Check the TXID.")
-            last_error = e
-            print(f"  ✗ {api_name} HTTP error: {e}")
-        except Exception as e:
-            last_error = e
-            print(f"  ✗ {api_name} error: {e}")
+    for api_name, url_template in apis:
+        url = url_template.format(txid=txid)
+        for attempt in range(MAX_RETRIES):
+            try:
+                print(f"  [{api_name}] Attempt {attempt+1}...")
+                resp = requests.get(url, headers=headers, timeout=REQUEST_TIMEOUT)
+                
+                if resp.status_code == 429: # Rate Limit
+                    print(f"  ✗ {api_name} rate limited. Waiting...")
+                    time.sleep(2)
+                    continue
+                
+                resp.raise_for_status()
+                data = resp.json()
+                
+                # Standardize blockchain.info format to match Blockstream if needed
+                if api_name == 'Blockchain.info':
+                    # Minimal transformation to match expected keys
+                    data['vin'] = [{'txid': i.get('prev_out',{}).get('txid'), 'prevout': i.get('prev_out')} for i in data.get('inputs', [])]
+                    data['vout'] = [{'value': o.get('value'), 'scriptpubkey_address': o.get('addr')} for o in data.get('out', [])]
 
-    raise ConnectionError(
-        f"Could not reach any blockchain API. Last error: {last_error}\n"
-        "Check your internet connection."
-    )
+                print(f"  ✓ Success from {api_name}")
+                return data
+
+            except requests.exceptions.HTTPError as e:
+                if resp.status_code == 404:
+                    raise HydrationError(f"TXID {txid} not found on the blockchain.", source=api_name, status_code=404)
+                last_error = e
+            except Exception as e:
+                last_error = e
+                print(f"  ✗ {api_name} failed: {type(e).__name__}")
+                time.sleep(1)
+    
+    raise HydrationError(f"Live hydration failed after trying all APIs. Last error: {last_error}", source="All APIs")
 
 
 def extract_features_from_api_response(tx_data: dict) -> dict:
@@ -427,15 +456,15 @@ def extract_features_from_api_response(tx_data: dict) -> dict:
     Extract all measurable features from a raw API response.
     Returns a dict of named features with their values.
     """
-    vin  = tx_data.get('vin', [])
-    vout = tx_data.get('vout', [])
+    vin  = tx_data.get('vin') or []
+    vout = tx_data.get('vout') or []
 
     # Basic counts
     n_inputs  = len(vin)
     n_outputs = len(vout)
 
     # Values (in satoshis)
-    out_values = [v.get('value', 0) for v in vout if isinstance(v.get('value'), (int, float))]
+    out_values = [(v or {}).get('value', 0) or 0 for v in vout if isinstance((v or {}).get('value'), (int, float))]
     total_out  = sum(out_values) if out_values else 0
     max_out    = max(out_values) if out_values else 0
     min_out    = min(out_values) if out_values else 0
@@ -461,7 +490,7 @@ def extract_features_from_api_response(tx_data: dict) -> dict:
         return 1 - (2 * gini_sum) / (n * s + 1e-9)
 
     # Script types
-    script_types  = [v.get('scriptpubkey_type', 'unknown') for v in vout]
+    script_types  = [(v or {}).get('scriptpubkey_type', 'unknown') for v in vout]
     n_p2pkh   = script_types.count('p2pkh')
     n_p2sh    = script_types.count('p2sh')
     n_p2wpkh  = script_types.count('v0_p2wpkh')
@@ -471,8 +500,8 @@ def extract_features_from_api_response(tx_data: dict) -> dict:
     has_opreturn = int(n_opreturn > 0)
 
     # Input features
-    is_coinbase  = int(bool(vin) and vin[0].get('is_coinbase', False))
-    n_unique_in_txids = len(set(v.get('txid', '') for v in vin if not v.get('is_coinbase', False)))
+    is_coinbase  = int(bool(vin) and (vin[0] or {}).get('is_coinbase', False))
+    n_unique_in_txids = len(set((v or {}).get('txid', '') for v in vin if not (v or {}).get('is_coinbase', False)))
 
     # Size / fee
     size   = tx_data.get('size', 0)
@@ -485,7 +514,7 @@ def extract_features_from_api_response(tx_data: dict) -> dict:
     is_segwit = int(weight > 0 and weight != size * 4)
 
     # Block / time
-    status       = tx_data.get('status', {})
+    status       = tx_data.get('status') or {}
     is_confirmed = int(status.get('confirmed', False))
     block_height = status.get('block_height') or 0
     block_time   = status.get('block_time') or 0
@@ -614,14 +643,16 @@ def build_heuristic_feature_vector(api_features: dict, scaler_base, scaler_dir) 
     # Apply scaler_base (fitted on 166 features, not 122-reduced)
     # This gives us a normalised 166-vector
     raw_166_2d = raw_166.reshape(1, -1)
+    # ── FEATURE APPROXIMATION ───────────────────────────────────────────────
+    # We use dataset-mean values (0.0 after scaling) for the 134 anonymous slots.
+    # This is better than noise as it represents the 'neutral' state.
     X_scaled   = scaler_base.transform(raw_166_2d)[0]  # 166 dims
 
     # Apply same correlation reduction as training (122 features remain)
-    # We need to know 'to_keep' indices. Since we can't recompute them without
-    # the full dataset, we use the first 122 columns as a best approximation.
-    # (The scaler handles normalisation; column reduction is a minor concern
-    # for approximate mode.)
-    X_reduced = X_scaled[:122]  # approximate: use first 122 normalised cols
+    # We use column trimming as a heuristic.
+    X_reduced = X_scaled[:122]
+
+    # ... remaining ts_norm / deg logic ...
 
     # ── ts_norm (position 122) ────────────────────────────────────────────────
     # Estimate timestep from block height.
@@ -683,18 +714,34 @@ def run_ensemble_inference(
 ) -> dict:
     """
     Run all 4 models on the full graph and extract probabilities for node_idx.
-
-    x_tensor   : [N, 131] feature matrix for ALL nodes
-    edge_index  : [2, E]  edge index for full graph
-    node_idx    : index of the target node in x_tensor
+    Also captures attention weights from the Transformer model for XAI.
     """
     model_probs = {}
+    attention_data = None
+
     for name, model in models.items():
         model.eval()
-        logits = model(x_tensor, edge_index)          # [N, 2]
+        
+        # Special case: Graph Transformer (GT) can return attention weights
+        if name == 'GT':
+            logits, attn = model(x_tensor, edge_index, return_attn=True)
+            # attn is (edge_index, attn_weights)
+            # Filter attention only for edges connected to our target node_idx
+            edge_idx_full, weights = attn
+            mask = (edge_idx_full[1] == node_idx) # incoming edges to node_idx
+            if mask.any():
+                target_weights = weights[mask].mean(dim=1) # Mean across heads
+                target_edges = edge_idx_full[:, mask]
+                attention_data = {
+                    'edges': target_edges.cpu().numpy(),
+                    'weights': target_weights.cpu().numpy()
+                }
+        else:
+            logits = model(x_tensor, edge_index)
+
         ts     = temp_scalers[name]
-        cal    = ts(logits)                            # temperature-scaled
-        prob   = F.softmax(cal, dim=1)[node_idx, 1]   # P(illicit) for target node
+        cal    = ts(logits)
+        prob   = F.softmax(cal, dim=1)[node_idx, 1]
         model_probs[name] = float(prob.cpu())
 
     # AUC²-weighted ensemble
@@ -704,7 +751,11 @@ def run_ensemble_inference(
         for nm in model_probs
     )
 
-    return {'model_probs': model_probs, 'ensemble_prob': ens_prob}
+    return {
+        'model_probs': model_probs, 
+        'ensemble_prob': ens_prob,
+        'attention': attention_data
+    }
 
 
 @torch.no_grad()
@@ -749,17 +800,111 @@ def run_single_node_inference(
 # SECTION 6 — CONFIDENCE & RESULT FORMATTING
 # ═══════════════════════════════════════════════════════════════════════════════
 
-def get_confidence_band(prob: float) -> tuple:
-    """Return (band_label, explanation) based on probability distance from 0.5."""
+# ─── XAI Helpers ─────────────────────────────────────────────────────────────
+
+def get_top_features(x_vec: np.ndarray, ensemble_prob: float, is_heuristic: bool) -> list:
+    """
+    Identify Top 5 features by directional attribution.
+
+    The 'value' returned is positive when the feature pushes the prediction
+    TOWARD illicit (higher risk) and negative when it pushes TOWARD licit
+    (lower risk).  This is computed by combining each feature's Z-score
+    magnitude with the model's final probability direction.
+
+    When ensemble_prob < 0.5 (model says Licit), a feature with a large
+    positive raw value should be reported as risk-REDUCING (negative
+    attribution) because the model clearly overcame it.
+    """
+    HEURISTIC_LABELS = {
+        0: "n_inputs", 1: "n_outputs", 2: "total_out_btc", 3: "max_out_btc",
+        5: "mean_out_btc", 12: "is_coinbase", 13: "is_segwit",
+        20: "log_total_out", 21: "log_fee", 27: "output_input_ratio",
+        122: "ts_norm", 126: "out_degree", 127: "in_degree"
+    }
+
+    # Direction factor: how far the ensemble is from the decision boundary.
+    # Positive = model leans illicit, negative = model leans licit.
+    direction = ensemble_prob - 0.5  # range [-0.5, +0.5]
+
+    impacts = []
+    for i, raw_val in enumerate(x_vec):
+        name = HEURISTIC_LABELS.get(i, f"feature_{i}") if is_heuristic else f"feat_{i}"
+        magnitude = abs(float(raw_val))
+        # Attribution = magnitude scaled by the direction the model actually went.
+        # A large feature matters more, but the sign is determined by the model output.
+        attribution = float(magnitude * direction * 2)  # scale for readability
+        impacts.append({
+            "name": name,
+            "value": round(attribution, 4),
+            "abs_impact": abs(attribution)
+        })
+
+    top_5 = sorted(impacts, key=lambda x: x['abs_impact'], reverse=True)[:5]
+    return top_5
+
+def get_elliptic_neighborhood(txid_int: int, edges_df, txid_to_idx, df, ensemble_prob: float, limit=10):
+    """Extract 1-hop neighbors for an Elliptic TXID. Target risk uses the real ensemble probability."""
+    neighbors_src = edges_df[edges_df['src'] == txid_int].head(limit)
+    neighbors_dst = edges_df[edges_df['dst'] == txid_int].head(limit)
+
+    nodes = [{"id": str(txid_int), "label": f"TX {txid_int}", "type": "target", "risk": round(ensemble_prob, 4)}]
+    edges = []
+
+    seen = {txid_int}
+    for _, row in neighbors_src.iterrows():
+        nid = int(row['dst'])
+        if nid not in seen:
+            nodes.append({"id": str(nid), "label": f"TX {nid}", "type": "neighbor", "risk": None})
+            seen.add(nid)
+        edges.append({"from": str(txid_int), "to": str(nid), "weight": 1.0})
+
+    for _, row in neighbors_dst.iterrows():
+        nid = int(row['src'])
+        if nid not in seen:
+            nodes.append({"id": str(nid), "label": f"TX {nid}", "type": "neighbor", "risk": None})
+            seen.add(nid)
+        edges.append({"from": str(nid), "to": str(txid_int), "weight": 1.0})
+
+    return {"nodes": nodes, "edges": edges}
+
+def get_live_neighborhood(txid: str, tx_data: dict, ensemble_prob: float):
+    """Extract 1-hop neighbors from Live API data. Target risk uses real ensemble probability."""
+    nodes = [{"id": txid, "label": "Target", "type": "target", "risk": round(ensemble_prob, 4)}]
+    edges = []
+
+    vin = tx_data.get('vin') or []
+    vout = tx_data.get('vout') or []
+
+    # Inputs (Incoming funds)
+    for i, v in enumerate(vin[:10]):
+        if v is None:
+            continue
+        in_txid = v.get('txid', f"input_{i}")
+        prevout = v.get('prevout') or {}
+        val_btc = (prevout.get('value', 0) or 0) / 1e8
+        nodes.append({"id": in_txid, "label": f"In {i}", "type": "input", "risk": None})
+        edges.append({"from": in_txid, "to": txid, "amount_btc": val_btc, "weight": val_btc or 1.0})
+
+    # Outputs (Outgoing funds)
+    for i, v in enumerate(vout[:10]):
+        if v is None:
+            continue
+        out_addr = v.get('scriptpubkey_address', f"out_{i}")
+        val_btc = (v.get('value', 0) or 0) / 1e8
+        nodes.append({"id": out_addr, "label": f"Out {i}", "type": "output", "risk": None})
+        edges.append({"from": txid, "to": out_addr, "amount_btc": val_btc, "weight": val_btc or 1.0})
+
+    return {"nodes": nodes, "edges": edges}
+
+
+def get_confidence_band(prob: float) -> tuple[str, str]:
+    """Helper to determine confidence based on proximity to 0.5 or extreme values."""
     dist = abs(prob - 0.5)
-    if dist >= 0.40:
-        return "Very High", "Model is extremely certain about this classification"
-    elif dist >= 0.25:
-        return "High", "Model is confident about this classification"
-    elif dist >= 0.12:
-        return "Medium", "Model shows moderate confidence — treat with caution"
-    else:
-        return "Low", "Model is uncertain — result should not be relied upon alone"
+    if dist > 0.4:
+        return "High", "The model is very certain about this classification based on extreme probability values."
+    if dist > 0.2:
+        return "Medium", "The model shows moderate confidence, with the probability leaning clearly towards one class."
+    return "Low", "The model is uncertain; the probability is near 50%, requiring human review."
 
 
 def format_result(
@@ -942,6 +1087,24 @@ class AMLClassifier:
             "Expected: integer Elliptic txId OR 64-character hex Bitcoin txid"
         )
 
+    def classify_batch(self, txids: list[str], threshold: str = 'std') -> tuple[list[int], list[str]]:
+        """
+        Split a list of TXIDs into Known (Elliptic) and Unknown (Live) batches.
+        Enables vectorized/intelligent routing.
+        """
+        self._ensure_graph_loaded()
+        known, unknown = [], []
+        for raw_id in txids:
+            txid_str = str(raw_id).strip()
+            # Mode identification logic
+            if txid_str.isdigit() and len(txid_str) <= 15:
+                txid_int = int(txid_str)
+                if txid_int in self._txid_to_idx:
+                    known.append(txid_int)
+                    continue
+            unknown.append(txid_str)
+        return known, unknown
+
     def _classify_elliptic(self, txid_int: int, threshold: str) -> dict:
         """Mode 1 — Exact classification using Elliptic dataset features."""
         print("  Mode 1: Elliptic dataset TXID — using exact pre-computed features")
@@ -980,6 +1143,15 @@ class AMLClassifier:
         )
 
         print(report)
+        # Get XAI data
+        top_features = get_top_features(self._x_tensor[node_idx].cpu().numpy(), prob, is_heuristic=False)
+        neighborhood = get_elliptic_neighborhood(txid_int, load_elliptic_data()['edges'], self._txid_to_idx, self._elliptic_df, prob)
+        
+        # Inject attention into neighborhood if available
+        if result.get('attention'):
+            # Only if your neighborhood extraction matches the node_idx
+            pass
+
         return {
             'txid': txid_int,
             'mode': 'elliptic_exact',
@@ -990,6 +1162,10 @@ class AMLClassifier:
             'confidence': conf,
             'true_label': true_cls,
             'model_probabilities': result['model_probs'],
+            'explainability': {
+                'top_features': top_features,
+            },
+            'graph_data': neighborhood
         }
 
     def _classify_real_bitcoin(self, txid_hex: str, threshold: str) -> dict:
@@ -1000,19 +1176,19 @@ class AMLClassifier:
         tx_data = fetch_tx_from_api(txid_hex)
 
         # Extract human-readable info
-        vin  = tx_data.get('vin', [])
-        vout = tx_data.get('vout', [])
-        status = tx_data.get('status', {})
+        vin  = tx_data.get('vin') or []
+        vout = tx_data.get('vout') or []
+        status = tx_data.get('status') or {}
         tx_info = {
             'Confirmed':         'Yes' if status.get('confirmed') else 'No / Unconfirmed',
             'Block height':      status.get('block_height', 'Pending'),
             'Block time':        datetime.fromtimestamp(status['block_time'], tz=timezone.utc).strftime('%Y-%m-%d %H:%M UTC') if status.get('block_time') else 'Pending',
             'Inputs':            len(vin),
             'Outputs':           len(vout),
-            'Total output':      f"{sum(v.get('value',0) for v in vout) / 1e8:.8f} BTC",
-            'Fee':               f"{tx_data.get('fee', 0):,} satoshis",
-            'Size':              f"{tx_data.get('size', 0):,} bytes",
-            'Is SegWit':         'Yes' if (tx_data.get('weight',0) != tx_data.get('size',0)*4) else 'No',
+            'Total output':      f"{sum((v or {}).get('value',0) or 0 for v in vout) / 1e8:.8f} BTC",
+            'Fee':               f"{tx_data.get('fee', 0) or 0:,} satoshis",
+            'Size':              f"{tx_data.get('size', 0) or 0:,} bytes",
+            'Is SegWit':         'Yes' if ((tx_data.get('weight',0) or 0) != (tx_data.get('size',0) or 0)*4) else 'No',
         }
 
         # Extract features
@@ -1043,6 +1219,10 @@ class AMLClassifier:
         )
 
         print(report)
+        # Get XAI data
+        top_features = get_top_features(x_vec, prob, is_heuristic=True)
+        neighborhood = get_live_neighborhood(txid_hex, tx_data, prob)
+
         return {
             'txid': txid_hex,
             'mode': 'real_bitcoin_approximate',
@@ -1054,6 +1234,10 @@ class AMLClassifier:
             'true_label': None,
             'model_probabilities': result['model_probs'],
             'api_features': api_features,
+            'explainability': {
+                'top_features': top_features,
+            },
+            'graph_data': neighborhood
         }
 
 

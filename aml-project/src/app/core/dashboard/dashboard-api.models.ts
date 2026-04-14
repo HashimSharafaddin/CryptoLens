@@ -33,6 +33,14 @@ export interface AnalysisResultDto {
     confidence?: string;
     mode?: string;
     thresholdValue?: number;
+    explainability?: {
+      top_features: { name: string; value: number; abs_impact: number }[];
+      attention_summary?: string;
+    };
+    graph_data?: {
+      nodes: { id: string; label: string; type: string; risk: number }[];
+      edges: { from: string; to: string; amount_btc?: number; weight: number }[];
+    };
   };
 }
 

@@ -31,5 +31,12 @@ export interface AnalysisResultDto {
     confidence?: string;
     mode?: string;
     thresholdValue?: number;
+    explainability?: {
+      top_features: Array<{ name: string; value: number }>;
+    };
+    graph_data?: {
+      nodes: Array<{ id: string; label: string; type: string; risk?: number }>;
+      edges: Array<{ from: string; to: string; amount_btc?: number }>;
+    };
   };
 }

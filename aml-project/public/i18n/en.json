@@ -156,7 +156,30 @@
       "ILLICIT_LABEL": "ILLICIT",
       "APPROXIMATE_MODE_TITLE": "Approximate Mode:",
       "APPROXIMATE_MODE_DESC": "This transaction was analyzed using real blockchain API data. The Elliptic dataset uses anonymized features that cannot be fully reconstructed, so this result is an indicative risk score, not a definitive classification. For exact results, use an Elliptic dataset TXID.",
-      "NO_RESULT": "No classification result in response."
+      "NO_RESULT": "No classification result in response.",
+      "FEATURE_IMPACT": "Explainable AI: Key Feature Impact",
+      "REDUCES_RISK": "Reduces Risk",
+      "NEUTRAL": "Neutral",
+      "INCREASES_RISK": "Increases Risk",
+      "NEIGHBORHOOD_TITLE": "Transaction Neighborhood (1-Hop Sub-graph)",
+      "TRACED_FLOW": "Traced Bitcoin Flow (Sankey Tracing)",
+      "FEATURES": {
+        "MAX_OUT_BTC": "Max Outgoing Amount",
+        "TOTAL_OUT_BTC": "Total Outgoing Volume",
+        "MEAN_OUT_BTC": "Average Outgoing Amount",
+        "LOG_TOTAL_OUT": "Flow Volume Scale",
+        "MAX_IN_BTC": "Max Incoming Amount",
+        "TOTAL_IN_BTC": "Total Incoming Volume",
+        "TIMESTAMP": "Analysis Timestep",
+        "BEHAVIORAL_INDICATOR": "Behavioral Indicator #{{num}}"
+      },
+      "MS": "ms",
+      "CONFIDENCE_LEVELS": {
+        "Very High": "Very High",
+        "High": "High",
+        "Medium": "Medium",
+        "Low": "Low"
+      }
     },
     "UPLOAD": {
       "TITLE": "Batch Transaction Upload",
@@ -193,7 +216,13 @@
       "SORT_LABEL": "Sort:",
       "TABLE_TXID": "TXID",
       "TABLE_RISK": "Risk Score",
-      "TABLE_PREDICTION": "Prediction"
+      "TABLE_PREDICTION": "Prediction",
+      "EXPORT_HEADERS": {
+        "TXID": "TXID",
+        "RISK": "Risk Score",
+        "PREDICTION": "Prediction",
+        "DATE": "Date Analyzed"
+      }
     },
     "HISTORY": {
       "TITLE": "History",
@@ -267,6 +296,38 @@
       "PASSWORD_MIN_LENGTH": "Password must be at least 6 characters.",
       "UPDATE_SUCCESS": "Password updated successfully!",
       "UPDATE_ERROR": "Failed to update password."
+    },
+    "GRAPH": {
+      "FIT": "Fit to screen",
+      "ZOOM_IN": "Zoom in",
+      "ZOOM_OUT": "Zoom out",
+      "PIVOTING": "Analyzing chain...",
+      "LEGEND_RISK": "Risk Level",
+      "LEGEND_TYPE": "Node Type",
+      "LEGEND_SIZE": "Node Size",
+      "RISK_LOW": "Licit (< 30%)",
+      "RISK_MEDIUM": "Suspicious (30-70%)",
+      "RISK_HIGH": "Illicit (> 70%)",
+      "TARGET": "Target TX",
+      "INPUT": "Inputs",
+      "OUTPUT": "Outputs",
+      "SIZE_HINT": "Proportional to BTC Volume",
+      "TT_TXID": "Transaction ID",
+      "TT_RISK": "Risk Score",
+      "TT_VOLUME": "Total Volume",
+      "TT_ENTITY": "Entity",
+      "TT_PIVOT": "Double-click to pivot analysis",
+      "TYPE_TARGET": "Main Transaction",
+      "TYPE_INPUT": "Input Transaction",
+      "TYPE_OUTPUT": "Output Address",
+      "FLOW": "Bitcoin Flow"
+    },
+    "COMMON": {
+      "WARNING": "Warning",
+      "APPROXIMATE_MODE_TITLE_EN": "Approximate Mode:",
+      "APPROXIMATE_MODE_TITLE_AR": "وضع تقريبي:",
+      "APPROXIMATE_MODE_DESC_EN": "This result is an indicative risk score based on real-time blockchain data.",
+      "APPROXIMATE_MODE_DESC_AR": "هذه النتيجة هي مؤشر للمخاطر بناءً على بيانات البلوكشين الفورية."
     }
   }
 }

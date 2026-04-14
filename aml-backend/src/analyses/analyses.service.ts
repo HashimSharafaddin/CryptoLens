@@ -185,6 +185,8 @@ export class AnalysesService {
         confidence: confidence ?? undefined,
         mode: mode ?? undefined,
         thresholdValue: thresholdValue ?? undefined,
+        explainability: classification?.['explainability'] as any,
+        graph_data: classification?.['graph_data'] as any,
       },
     };
   }
