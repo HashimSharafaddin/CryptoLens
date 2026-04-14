@@ -1,8 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, In } from 'typeorm';
 import { AmlAiService } from '../aml-ai/aml-ai.service';
-import { AuditLogsService } from '../audit-logs/audit-logs.service';
 import { AnalysisSession } from './entities/analysis-session.entity';
 import { AnalysisResult } from './entities/analysis-result.entity';
 import { ScanTxidDto } from './dto/scan-txid.dto';
@@ -14,7 +13,6 @@ import type { UploadedMemoryFile } from './types/uploaded-file.type';
 export class AnalysesService {
   constructor(
     private readonly amlAi: AmlAiService,
-    private readonly auditLogs: AuditLogsService,
     @InjectRepository(AnalysisSession)
     private sessionRepo: Repository<AnalysisSession>,
     @InjectRepository(AnalysisResult)
@@ -30,6 +28,25 @@ export class AnalysesService {
       threshold: dto.threshold ?? 'std',
     })) as Record<string, unknown>;
 
+    const mapped = this.mapSingleToAnalysisResult(dto.txid.trim(), raw);
+    const txidToSave = mapped.mainResult.transactionHash;
+
+    // --- PREVENT DUPLICATES ---
+    // Look for any existing session for this user that contains the same TXID as a result
+    const existingResult = await this.resultRepo.findOne({
+      where: {
+        txid: txidToSave,
+        session: { user: { id: userId } },
+      },
+      relations: ['session'],
+    });
+
+    if (existingResult) {
+      // Delete the old session (cascades to results) to prevent history duplicates
+      await this.sessionRepo.delete(existingResult.session.id);
+    }
+    // ---------------------------
+
     // Save to Database
     const session = this.sessionRepo.create({
       scanType: 'single',
@@ -38,22 +55,14 @@ export class AnalysesService {
     });
     const savedSession = await this.sessionRepo.save(session);
 
-    const mapped = this.mapSingleToAnalysisResult(dto.txid.trim(), raw);
-
     await this.resultRepo.save({
-      txid: mapped.mainResult.transactionHash,
+      txid: txidToSave,
       riskScore: mapped.mainResult.riskScore,
       prediction: mapped.mainResult.prediction,
       aiDetails: raw,
       session: savedSession,
     });
 
-    // Audit log
-    await this.auditLogs.create(
-      'SCAN_TXID',
-      `Scanned TXID ${mapped.mainResult.transactionHash} — prediction: ${mapped.mainResult.prediction}`,
-      userId,
-    );
 
     return mapped;
   }
@@ -81,9 +90,26 @@ export class AnalysesService {
     const savedSession = await this.sessionRepo.save(session);
 
     if (raw.results && raw.results.length > 0) {
+      // --- PREVENT DUPLICATES ---
+      const incomingTxids = raw.results.map((r) => String(r.txid));
+      
+      // Find existing results for these TXIDs under this user
+      const existingResults = await this.resultRepo.find({
+        where: {
+          txid: In(incomingTxids),
+          session: { user: { id: userId } },
+        },
+        relations: ['session'],
+      });
+
+      if (existingResults.length > 0) {
+        const oldSessionIds = [...new Set(existingResults.map(er => er.session.id))];
+        await this.sessionRepo.delete(oldSessionIds);
+      }
+      // ---------------------------
+
       const resultsToSave = raw.results.map((r) => {
         const predRaw = String(
-          // eslint-disable-next-line @typescript-eslint/no-base-to-string
           r.classification?.['prediction'] ?? 'LICIT',
         ).toUpperCase();
         return this.resultRepo.create({
@@ -97,12 +123,6 @@ export class AnalysesService {
       await this.resultRepo.save(resultsToSave);
     }
 
-    // Audit log
-    await this.auditLogs.create(
-      'BATCH_UPLOAD',
-      `Uploaded file "${file.originalname}" — ${raw.summary?.succeeded ?? 0} succeeded, ${raw.summary?.failed ?? 0} failed`,
-      userId,
-    );
 
     return raw;
   }

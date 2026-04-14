@@ -66,14 +66,22 @@ export class UsersService {
       )
       .getCount();
 
-    // ── 2. Scanned Today: sessions created since midnight ──
+    // ── 2. Scanned Today Split: single vs batch sessions since midnight ──
     const todayStart = new Date();
     todayStart.setHours(0, 0, 0, 0);
 
-    const scannedToday = await this.sessionRepo
+    const scannedSingleToday = await this.sessionRepo
       .createQueryBuilder('s')
       .where('s.user_id = :userId', { userId })
       .andWhere('s.createdAt >= :todayStart', { todayStart })
+      .andWhere('s.scanType = :st', { st: 'single' })
+      .getCount();
+
+    const scannedBatchToday = await this.sessionRepo
+      .createQueryBuilder('s')
+      .where('s.user_id = :userId', { userId })
+      .andWhere('s.createdAt >= :todayStart', { todayStart })
+      .andWhere('s.scanType = :st', { st: 'batch' })
       .getCount();
 
     // ── 3. System Confidence: average (1 - riskScore) * 100 ──
@@ -148,7 +156,8 @@ export class UsersService {
 
     return {
       pendingAlerts,
-      scannedToday,
+      scannedSingleToday,
+      scannedBatchToday,
       systemConfidence,
       chartData,
       recentHistory,

@@ -10,7 +10,6 @@ import type {
   SubmitTxidPayload,
   WatchlistDto,
   CreateWatchlistDto,
-  AuditLogDto,
 } from './dashboard-api.models';
 
 /**
@@ -83,8 +82,4 @@ export class DashboardApiService {
     return this.http.delete<void>(`${this.baseUrl}/watchlists/${id}`);
   }
 
-  // Audit Logs
-  getAuditLogs(): Observable<AuditLogDto[]> {
-    return this.http.get<AuditLogDto[]>(`${this.baseUrl}/audit-logs`);
-  }
 }

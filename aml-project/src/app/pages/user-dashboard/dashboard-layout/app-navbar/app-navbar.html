@@ -4,16 +4,14 @@
 -->
 <header class="navbar sticky top-0 z-50 w-full border-b border-slate-800 bg-slate-900/80 backdrop-blur-md">
   <div class="flex flex-1 items-center justify-between px-4 py-3 lg:px-6 lg:py-4">
-    <div class="text-sm text-slate-400">
-<!--      <span class="text-slate-300">Dashboard</span>-->
-    </div>
+    <div class="text-sm text-slate-400"></div>
 
     <nav class="navbar-actions flex items-center gap-3">
 
       <div class="relative">
         <button (click)="isLangMenuOpen = !isLangMenuOpen; isAuthMenuOpen = false" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white border border-slate-700 text-sm font-medium transition-all focus:outline-none">
           <mat-icon class="text-[18px] w-[18px] h-[18px]">language</mat-icon>
-            {{ currentLang === 'ar' ? 'العربية' : 'EN' }}
+            {{ currentLang === 'ar' ? 'AR' : 'EN' }}
           <mat-icon class="text-[18px] w-[18px] h-[18px] transition-transform" [class.rotate-180]="isLangMenuOpen">expand_more</mat-icon>
         </button>
 

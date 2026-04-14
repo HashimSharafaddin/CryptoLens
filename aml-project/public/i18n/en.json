@@ -12,7 +12,6 @@
     "BATCH_UPLOAD": "Batch Upload",
     "HISTORY": "History",
     "WATCHLISTS": "Watchlists",
-    "AUDIT_LOGS": "Audit Logs",
     "PROFILE": "Profile"
   },
   "WELCOME": {
@@ -107,7 +106,7 @@
   },
   "DASHBOARD": {
     "OVERVIEW": {
-      "TITLE": "Overview",
+      "TITLE": "Compliance Overview",
       "DESC": "Welcome to your intelligent compliance dashboard.",
       "TOTAL": "Total Analyses",
       "LICIT": "Licit",
@@ -118,10 +117,13 @@
       "QUICK_SCAN_BTN": "Quick Scan",
       "PENDING_ALERTS": "Pending Alerts",
       "SCANNED_TODAY": "Scanned Today",
+      "SINGLE_SCANS_TODAY": "Single TXID Scans",
+      "BATCH_SCANS_TODAY": "Batch Upload Scans",
       "SYSTEM_CONFIDENCE": "System Confidence",
       "CHART_TITLE": "Transaction Activity (Last 7 Days)",
       "RECENT_HISTORY": "Recent Scans",
-      "NO_HISTORY": "No recent scans available."
+      "NO_HISTORY": "No recent scans available.",
+      "STATS_UNAVAILABLE": "Stats unavailable (backend may not be ready). Showing placeholder data."
     },
     "SCAN": {
       "TITLE": "Transaction Scan",
@@ -179,6 +181,13 @@
         "High": "High",
         "Medium": "Medium",
         "Low": "Low"
+      },
+      "MODELS": {
+        "GCN": "Graph Convolutional Network",
+        "SAGE-Mean": "GraphSAGE (Mean)",
+        "GT": "Graph Transformer (GATv2)",
+        "SAGE-Max": "GraphSAGE (Max-Pool)",
+        "ENSEMBLE": "Ensemble Consensus"
       }
     },
     "UPLOAD": {
@@ -237,7 +246,16 @@
       "TABLE_DATE": "Date",
       "TABLE_STATUS": "Status",
       "TABLE_CLASS": "Classification",
-      "TABLE_RISK": "Risk score"
+      "TABLE_RISK": "Risk score",
+      "SEARCH_PLACEHOLDER": "Search by TXID...",
+      "PAGINATION_PREV": "Previous",
+      "PAGINATION_NEXT": "Next",
+      "PAGE": "Page",
+      "OF": "of",
+      "STATUS_COMPLETED": "Completed",
+      "STATUS_FAILED": "Failed",
+      "STATUS_PENDING": "Pending",
+      "TOTAL_RECORDS": "total records"
     },
     "WATCHLISTS": {
       "TITLE": "Known Entities (Watchlist)",
@@ -296,38 +314,41 @@
       "PASSWORD_MIN_LENGTH": "Password must be at least 6 characters.",
       "UPDATE_SUCCESS": "Password updated successfully!",
       "UPDATE_ERROR": "Failed to update password."
-    },
-    "GRAPH": {
-      "FIT": "Fit to screen",
-      "ZOOM_IN": "Zoom in",
-      "ZOOM_OUT": "Zoom out",
-      "PIVOTING": "Analyzing chain...",
-      "LEGEND_RISK": "Risk Level",
-      "LEGEND_TYPE": "Node Type",
-      "LEGEND_SIZE": "Node Size",
-      "RISK_LOW": "Licit (< 30%)",
-      "RISK_MEDIUM": "Suspicious (30-70%)",
-      "RISK_HIGH": "Illicit (> 70%)",
-      "TARGET": "Target TX",
-      "INPUT": "Inputs",
-      "OUTPUT": "Outputs",
-      "SIZE_HINT": "Proportional to BTC Volume",
-      "TT_TXID": "Transaction ID",
-      "TT_RISK": "Risk Score",
-      "TT_VOLUME": "Total Volume",
-      "TT_ENTITY": "Entity",
-      "TT_PIVOT": "Double-click to pivot analysis",
-      "TYPE_TARGET": "Main Transaction",
-      "TYPE_INPUT": "Input Transaction",
-      "TYPE_OUTPUT": "Output Address",
-      "FLOW": "Bitcoin Flow"
-    },
-    "COMMON": {
-      "WARNING": "Warning",
-      "APPROXIMATE_MODE_TITLE_EN": "Approximate Mode:",
-      "APPROXIMATE_MODE_TITLE_AR": "وضع تقريبي:",
-      "APPROXIMATE_MODE_DESC_EN": "This result is an indicative risk score based on real-time blockchain data.",
-      "APPROXIMATE_MODE_DESC_AR": "هذه النتيجة هي مؤشر للمخاطر بناءً على بيانات البلوكشين الفورية."
     }
+  },
+  "GRAPH": {
+    "FIT": "Fit to screen",
+    "ZOOM_IN": "Zoom in",
+    "ZOOM_OUT": "Zoom out",
+    "PIVOTING": "Analyzing chain...",
+    "LEGEND_RISK": "Risk Level",
+    "LEGEND_TYPE": "Node Type",
+    "LEGEND_SIZE": "Node Size",
+    "RISK_LOW": "Licit (< 30%)",
+    "RISK_MEDIUM": "Suspicious (30-70%)",
+    "RISK_HIGH": "Illicit (> 70%)",
+    "TARGET": "Target TX",
+    "INPUT": "Inputs",
+    "OUTPUT": "Outputs",
+    "SIZE_HINT": "Proportional to BTC Volume",
+    "TT_TXID": "Transaction ID",
+    "TT_RISK": "Risk Score",
+    "TT_VOLUME": "Total Volume",
+    "TT_ENTITY": "Entity",
+    "TT_PIVOT": "Double-click to pivot analysis",
+    "TYPE_TARGET": "Main Transaction",
+    "TYPE_INPUT": "Input Transaction",
+    "TYPE_OUTPUT": "Output Address",
+    "FLOW": "Bitcoin Flow"
+  },
+  "COMMON": {
+    "WARNING": "Warning",
+    "APPROXIMATE_MODE_TITLE": "Approximate Mode:",
+    "APPROXIMATE_MODE_DESC": "This result is an indicative risk score based on real-time blockchain data.",
+  },
+  "ERRORS": {
+    "NOT_FOUND_BLOCKCHAIN": "TXID not found on the blockchain",
+    "INVALID_FORMAT": "Invalid TXID format (must be 64-char hex)",
+    "NETWORK_ERROR": "AI service reachability issue. Please check network."
   }
 }

@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { UnauthorizedJsonException } from '../common/exceptions/unauthorized.exception';
 import { JwtService } from '@nestjs/jwt';
 import { UsersService } from '../users/users.service';
-import { AuditLogsService } from '../audit-logs/audit-logs.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 
@@ -21,7 +20,6 @@ export class AuthService {
   constructor(
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
-    private readonly auditLogs: AuditLogsService,
   ) {}
 
   async register(dto: RegisterDto): Promise<AuthResponse> {
@@ -31,8 +29,6 @@ export class AuthService {
       email: user.email,
     } as JwtPayload);
 
-    // Audit log
-    await this.auditLogs.create('REGISTER', `New user registered: ${user.email}`, user.id);
 
     return {
       access_token: token,
@@ -54,8 +50,6 @@ export class AuthService {
       email: user.email,
     } as JwtPayload);
 
-    // Audit log
-    await this.auditLogs.create('LOGIN', `User ${user.email} logged in`, user.id);
 
     return {
       access_token: token,
@@ -78,7 +72,5 @@ export class AuthService {
     }
     await this.usersService.updatePassword(userId, dto.newPassword);
 
-    // Audit log
-    await this.auditLogs.create('CHANGE_PASSWORD', `User changed their password`, userId);
   }
 }

@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
 import { AmlAiModule } from '../aml-ai/aml-ai.module';
-import { AuditLogsModule } from '../audit-logs/audit-logs.module';
 import { AnalysesController } from './analyses.controller';
 import { AnalysesService } from './analyses.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -12,7 +11,6 @@ import { AnalysisResult } from './entities/analysis-result.entity';
   imports: [
     AuthModule, 
     AmlAiModule,
-    AuditLogsModule,
     TypeOrmModule.forFeature([AnalysisSession, AnalysisResult]),
   ],
   controllers: [AnalysesController],

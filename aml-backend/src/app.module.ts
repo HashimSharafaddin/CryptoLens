@@ -7,7 +7,6 @@ import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { WatchlistsModule } from './watchlists/watchlists.module';
-import { AuditLogsModule } from './audit-logs/audit-logs.module';
 
 @Module({
   imports: [
@@ -36,7 +35,6 @@ import { AuditLogsModule } from './audit-logs/audit-logs.module';
     AmlAiModule,
     AnalysesModule,
     WatchlistsModule,
-    AuditLogsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

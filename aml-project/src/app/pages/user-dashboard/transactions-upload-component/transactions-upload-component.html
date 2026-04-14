@@ -144,12 +144,12 @@
             </button>
           </div>
           <div class="overflow-x-auto max-h-96 overflow-y-auto">
-            <table class="w-full text-sm text-left">
+            <table class="w-full text-sm text-start">
               <thead class="bg-slate-900/50 text-slate-400 uppercase text-xs sticky top-0">
                 <tr>
                   <th class="px-4 py-3 w-8">#</th>
                   <th class="px-4 py-3">{{ 'DASHBOARD.UPLOAD.TABLE_TXID' | translate }}</th>
-                  <th class="px-4 py-3 text-right">{{ 'DASHBOARD.UPLOAD.TABLE_RISK' | translate }}</th>
+                  <th class="px-4 py-3 text-end">{{ 'DASHBOARD.UPLOAD.TABLE_RISK' | translate }}</th>
                   <th class="px-4 py-3 text-center">{{ 'DASHBOARD.UPLOAD.TABLE_PREDICTION' | translate }}</th>
                 </tr>
               </thead>
@@ -159,16 +159,16 @@
                     [class.bg-blue-600/5]="expandedTxid() === row.txid">
                     <td class="px-4 py-2.5 text-slate-500 text-xs">{{ i + 1 }}</td>
                     <td class="px-4 py-2.5 font-mono text-xs group-hover:text-blue-400 transition-colors" [class]="expandedTxid() === row.txid ? 'text-blue-400' : 'text-slate-300'">{{ row.txid }}</td>
-                    <td class="px-4 py-2.5 text-right">
+                    <td class="px-4 py-2.5 text-end">
                       <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border text-xs font-bold" [class]="riskBadgeClass(row.risk_score)">
                         {{ (row.risk_score * 100).toFixed(1) }}%
                       </span>
                     </td>
                     <td class="px-4 py-2.5 text-center">
                       <span class="font-semibold text-xs"
-                        [class.text-red-400]="predictionLabel(row.classification) === 'Illicit'"
-                        [class.text-emerald-400]="predictionLabel(row.classification) === 'Licit'">
-                        {{ predictionLabel(row.classification) }}
+                        [class.text-red-400]="getClassPred(row.classification) === 'ILLICIT'"
+                        [class.text-emerald-400]="getClassPred(row.classification) === 'LICIT'">
+                        {{ predictionLabel(row.classification) | translate }}
                       </span>
                     </td>
                   </tr>
@@ -178,7 +178,7 @@
                     <tr class="bg-slate-900/60 transition-all">
                       <td colspan="4" class="p-6 border-b border-blue-500/20">
                         <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
-                          
+
                           <!-- Feature Impact -->
                           <div>
                             <h4 class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2">
@@ -202,7 +202,7 @@
                                       </div>
                                     }
                                   </div>
-                                  <div class="w-10 shrink-0 text-right text-[10px] font-bold" [class.text-rose-400]="feat.value > 0" [class.text-blue-400]="feat.value < 0">
+                                  <div class="w-16 shrink-0 text-end text-xs font-bold font-mono" [class.text-rose-400]="feat.value > 0" [class.text-blue-400]="feat.value < 0">
                                     {{ feat.value > 0 ? '+' : '' }}{{ feat.value.toFixed(2) }}
                                   </div>
                                 </div>
@@ -228,9 +228,9 @@
                           </div>
 
                         </div>
-                        
+
                         <!-- Bilingual Analysis Mode Disclaimer -->
-                        @if (row.classification?.['mode'] === 'real_bitcoin_approximate') {
+                        @if (isApproximateMode(row)) {
                           <div class="mt-4 rounded-xl border border-amber-800/40 bg-amber-900/5 p-4 flex flex-col gap-3">
                             <div class="flex items-start gap-3">
                               <svg class="w-4 h-4 text-amber-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -238,15 +238,9 @@
                               </svg>
                               <div class="text-[10px] space-y-1.5">
                                 <p class="text-slate-400">
-                                  <strong class="text-amber-500/80">{{ 'COMMON.APPROXIMATE_MODE_TITLE_AR' | translate }}</strong>
-                                  {{ 'COMMON.APPROXIMATE_MODE_DESC_AR' | translate }}
+                                  <strong class="text-amber-500/80">{{ 'COMMON.APPROXIMATE_MODE_TITLE' | translate }}</strong>
+                                  {{ 'COMMON.APPROXIMATE_MODE_DESC' | translate }}
                                 </p>
-                                <div class="border-t border-amber-800/20 pt-1.5 opacity-50">
-                                  <p class="text-slate-500">
-                                    <strong class="text-amber-600/80">{{ 'COMMON.APPROXIMATE_MODE_TITLE_EN' | translate }}</strong>
-                                    {{ 'COMMON.APPROXIMATE_MODE_DESC_EN' | translate }}
-                                  </p>
-                                </div>
                               </div>
                             </div>
                           </div>
@@ -267,7 +261,7 @@
           <h3 class="text-amber-200 font-semibold mb-2">{{ 'DASHBOARD.UPLOAD.ERRORS' | translate }}</h3>
           <ul class="text-sm text-amber-100/90 space-y-1">
             @for (e of batch.errors; track e.txid) {
-              <li><span class="font-mono text-xs">{{ e.txid }}</span> — {{ e.detail }}</li>
+              <li><span class="font-mono text-xs">{{ e.txid }}</span> — {{ e.detail | appErrorMessage }}</li>
             }
           </ul>
         </div>

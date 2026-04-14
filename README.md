@@ -297,6 +297,27 @@ Python service (for reference when calling AI directly):
 
 ---
 
+## Advanced AML Decision Support (XAI & Logic)
+
+The platform provides high-fidelity Explainable AI (XAI) and professional decision-support tools to assist AML analysts in tracing suspicious activities.
+
+### 1. Classification Thresholds
+The `aml-ai-service` implements two distinct threshold strategies derived from the GNN ensemble performance:
+
+| Strategy | Threshold | Mathematical Basis | Use Case |
+| :--- | :--- | :--- | :--- |
+| **Standard** | **0.5527** | **F1-Optimized**: Calculated to balance Precision and Recall on the Elliptic validation set. | Standard monitoring and routine assessments. |
+| **Density-Adjusted** | **0.3927** | **Cost-Sensitive**: A lower threshold that prioritizes **Recall (87%+)** over precision to catch low-density illicit activity. | Deep-dive investigations of complex layering patterns. |
+
+### 2. Explainable AI (XAI) & i18n
+To ensure regulatory transparency and analytical clarity, the platform features:
+- **Feature Impact Chart**: Maps raw technical keys (e.g., `max_out_btc`) to professional financial terms in **Arabic and English** via a dedicated Angular pipe.
+- **Attention-Weighted Graph**: Stroke widths on the network edges dynamically reflect the attention weights (transaction volume/significance) assigned by the Graph Transformer.
+- **Pivot Navigation**: Enables analysts to double-click neighbor nodes to instantly trigger a chain-tracing scan for that specific transaction ID.
+- **Bilingual Safety**: Strict bilingual (AR/EN) status warnings ensure compliance and accessibility for multi-national investigative teams.
+
+---
+
 ## Security and production
 
 - Replace **`JWT_SECRET`** and database passwords for any shared or production deployment.

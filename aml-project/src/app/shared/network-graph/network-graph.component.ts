@@ -148,38 +148,42 @@ export interface GraphEdge {
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 10px;
-      padding: 10px 16px;
+      gap: 16px;
+      padding: 12px 20px;
       border-top: 1px solid rgba(100,116,139,0.15);
       flex-wrap: wrap;
+      background: rgba(15,23,42,0.3);
     }
     .legend-section {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+      padding: 2px 0;
     }
     .legend-heading {
-      font-size: 9px;
-      font-weight: 700;
-      color: #64748b;
+      font-size: 10px;
+      font-weight: 800;
+      color: #7f8ea3;
       text-transform: uppercase;
-      letter-spacing: 0.8px;
+      letter-spacing: 1px;
+      margin-right: 4px;
     }
     .legend-item {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
       font-size: 10px;
-      color: #94a3b8;
+      color: #cbd5e1;
+      white-space: nowrap;
     }
     .legend-hint {
       font-size: 9px;
-      color: #475569;
-      font-style: italic;
+      color: #64748b;
+      opacity: 0.8;
     }
     .legend-divider {
       width: 1px;
-      height: 20px;
+      height: 16px;
       background: rgba(100,116,139,0.2);
     }
     .dot {
@@ -371,7 +375,7 @@ export class NetworkGraphComponent implements AfterViewInit, OnDestroy, OnChange
       elements.push({
         data: {
           id: n.id,
-          label: this.truncateId(n.label || n.id),
+          label: this.translateNodeLabel(n.label || n.id),
           fullId: n.id,
           type: n.type,
           risk: n.risk ?? null,
@@ -608,6 +612,20 @@ export class NetworkGraphComponent implements AfterViewInit, OnDestroy, OnChange
   private translateNodeType(type: string): string {
     const key = `GRAPH.TYPE_${type.toUpperCase()}`;
     return this.translate.instant(key);
+  }
+
+  private translateNodeLabel(label: string): string {
+    if (!label) return '';
+    if (label.toLowerCase() === 'target') return this.translate.instant('GRAPH.TARGET');
+    if (label.toLowerCase().startsWith('in')) {
+      const num = label.match(/\d+/)?.[0] ?? '';
+      return this.translate.instant('GRAPH.INPUT') + (num ? ` ${num}` : '');
+    }
+    if (label.toLowerCase().startsWith('out')) {
+      const num = label.match(/\d+/)?.[0] ?? '';
+      return this.translate.instant('GRAPH.OUTPUT') + (num ? ` ${num}` : '');
+    }
+    return this.truncateId(label);
   }
 
   private truncateId(id: string): string {

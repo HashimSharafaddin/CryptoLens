@@ -10,7 +10,6 @@ import { TransactionsUploadComponent } from './pages/user-dashboard/transactions
 import { authGuard } from './core/auth/auth.guard';
 import { UserProfileComponent } from './pages/user-dashboard/user-profile-component/user-profile-component';
 import { WatchlistsComponent } from './pages/user-dashboard/watchlists-component/watchlists.component';
-import { AuditLogsComponent } from './pages/user-dashboard/audit-logs-component/audit-logs.component';
 
 export const routes: Routes = [
   { path: '', component: Welcome },
@@ -27,7 +26,6 @@ export const routes: Routes = [
       { path: 'history', component: HistoryComponent },
       { path: 'profile', component: UserProfileComponent },
       { path: 'watchlists', component: WatchlistsComponent },
-      { path: 'audit-logs', component: AuditLogsComponent },
       { path: '', redirectTo: 'overview', pathMatch: 'full' }
     ]
   }

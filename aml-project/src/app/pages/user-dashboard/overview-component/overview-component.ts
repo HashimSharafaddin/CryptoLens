@@ -50,7 +50,8 @@ export class OverviewComponent implements OnInit {
     licitCount: 0,
     illicitCount: 0,
     pendingAlerts: 0,
-    scannedToday: 0,
+    scannedSingleToday: 0,
+    scannedBatchToday: 0,
     systemConfidence: 0,
     chartData: [],
     recentHistory: []

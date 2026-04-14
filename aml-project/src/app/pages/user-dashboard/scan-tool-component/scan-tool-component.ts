@@ -8,11 +8,12 @@ import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { NetworkGraphComponent } from '../../../shared/network-graph/network-graph.component';
 import { FeatureNamePipe } from '../../../shared/pipes/feature-name.pipe';
+import { ModelNamePipe } from '../../../shared/pipes/model-name.pipe';
 
 @Component({
   selector: 'app-scan-tool-component',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslateModule, CommonModule, NetworkGraphComponent, FeatureNamePipe],
+  imports: [ReactiveFormsModule, TranslateModule, CommonModule, NetworkGraphComponent, FeatureNamePipe, ModelNamePipe],
   templateUrl: './scan-tool-component.html',
   styleUrl: './scan-tool-component.scss',
 })

@@ -8,11 +8,12 @@ import { CommonModule } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { NetworkGraphComponent } from '../../../shared/network-graph/network-graph.component';
 import { FeatureNamePipe } from '../../../shared/pipes/feature-name.pipe';
+import { ErrorMessagePipe } from '../../../shared/pipes/error-message.pipe';
 
 @Component({
   selector: 'app-transactions-upload-component',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslateModule, CommonModule, NetworkGraphComponent, FeatureNamePipe],
+  imports: [ReactiveFormsModule, TranslateModule, CommonModule, NetworkGraphComponent, FeatureNamePipe, ErrorMessagePipe],
   templateUrl: './transactions-upload-component.html',
   styleUrl: './transactions-upload-component.scss',
 })
@@ -136,7 +137,7 @@ export class TransactionsUploadComponent {
 
   predictionLabel(cls: Record<string, unknown> | undefined): string {
     const p = this.getClassPred(cls);
-    return p === 'ILLICIT' ? 'Illicit' : 'Licit';
+    return p === 'ILLICIT' ? 'DASHBOARD.SCAN.ILLICIT_LABEL' : 'DASHBOARD.SCAN.LICIT_LABEL';
   }
 
   toggleSort(): void {
@@ -210,6 +211,10 @@ export class TransactionsUploadComponent {
 
   neighborhood(row: BatchTxRowDto) {
     return (row.classification?.['graph_data'] as any) ?? { nodes: [], edges: [] };
+  }
+
+  isApproximateMode(row: BatchTxRowDto): boolean {
+    return row.classification?.['mode'] === 'real_bitcoin_approximate';
   }
 
   navigateToPivotedScan(txid: string): void {

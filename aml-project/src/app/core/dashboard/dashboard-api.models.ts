@@ -74,7 +74,8 @@ export interface DashboardStatsDto {
   illicitCount?: number;
   periodLabel?: string;
   pendingAlerts?: number;
-  scannedToday?: number;
+  scannedSingleToday?: number;
+  scannedBatchToday?: number;
   systemConfidence?: number;
   chartData?: { date: string; licit: number; illicit: number }[];
   recentHistory?: { txid: string; prediction: string; date: string }[];
@@ -121,11 +122,3 @@ export interface CreateWatchlistDto {
   reason?: string;
 }
 
-export interface AuditLogDto {
-  id: number;
-  action: string;
-  details: string;
-  ipAddress?: string;
-  createdAt: string;
-  user?: { id: number; name: string; email: string };
-}
