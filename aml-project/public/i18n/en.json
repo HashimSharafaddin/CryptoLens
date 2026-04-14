@@ -117,13 +117,10 @@
       "QUICK_SCAN_BTN": "Quick Scan",
       "PENDING_ALERTS": "Pending Alerts",
       "SCANNED_TODAY": "Scanned Today",
-      "SINGLE_SCANS_TODAY": "Single TXID Scans",
-      "BATCH_SCANS_TODAY": "Batch Upload Scans",
       "SYSTEM_CONFIDENCE": "System Confidence",
       "CHART_TITLE": "Transaction Activity (Last 7 Days)",
       "RECENT_HISTORY": "Recent Scans",
-      "NO_HISTORY": "No recent scans available.",
-      "STATS_UNAVAILABLE": "Stats unavailable (backend may not be ready). Showing placeholder data."
+      "NO_HISTORY": "No recent scans available."
     },
     "SCAN": {
       "TITLE": "Transaction Scan",
@@ -254,8 +251,7 @@
       "OF": "of",
       "STATUS_COMPLETED": "Completed",
       "STATUS_FAILED": "Failed",
-      "STATUS_PENDING": "Pending",
-      "TOTAL_RECORDS": "total records"
+      "STATUS_PENDING": "Pending"
     },
     "WATCHLISTS": {
       "TITLE": "Known Entities (Watchlist)",
@@ -344,7 +340,7 @@
   "COMMON": {
     "WARNING": "Warning",
     "APPROXIMATE_MODE_TITLE": "Approximate Mode:",
-    "APPROXIMATE_MODE_DESC": "This result is an indicative risk score based on real-time blockchain data.",
+    "APPROXIMATE_MODE_DESC": "This result is an indicative risk score based on real-time blockchain data."
   },
   "ERRORS": {
     "NOT_FOUND_BLOCKCHAIN": "TXID not found on the blockchain",

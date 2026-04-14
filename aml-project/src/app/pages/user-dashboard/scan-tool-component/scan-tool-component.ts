@@ -28,9 +28,7 @@ export class ScanToolComponent implements OnInit {
       '',
       [
         Validators.required,
-        Validators.minLength(64),
-        Validators.maxLength(64),
-        Validators.pattern(/^[a-fA-F0-9]{64}$/),
+        Validators.pattern(/^([a-fA-F0-9]{64}|[0-9]{1,15})$/),
       ],
     ],
   });
