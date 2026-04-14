@@ -70,17 +70,19 @@ export class UsersService {
     const todayStart = new Date();
     todayStart.setHours(0, 0, 0, 0);
 
-    const scannedSingleToday = await this.sessionRepo
-      .createQueryBuilder('s')
+    const scannedSingleToday = await this.resultRepo
+      .createQueryBuilder('r')
+      .innerJoin('r.session', 's')
       .where('s.user_id = :userId', { userId })
-      .andWhere('s.createdAt >= :todayStart', { todayStart })
+      .andWhere('r.createdAt >= :todayStart', { todayStart })
       .andWhere('s.scanType = :st', { st: 'single' })
       .getCount();
 
-    const scannedBatchToday = await this.sessionRepo
-      .createQueryBuilder('s')
+    const scannedBatchToday = await this.resultRepo
+      .createQueryBuilder('r')
+      .innerJoin('r.session', 's')
       .where('s.user_id = :userId', { userId })
-      .andWhere('s.createdAt >= :todayStart', { todayStart })
+      .andWhere('r.createdAt >= :todayStart', { todayStart })
       .andWhere('s.scanType = :st', { st: 'batch' })
       .getCount();
 

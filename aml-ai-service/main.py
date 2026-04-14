@@ -185,23 +185,27 @@ async def analyze_transactions_file(
     # 1. Intelligent Routing: Separate into Known and Unknown batches
     known_txids, unknown_txids = _classifier.classify_batch(txids, threshold=threshold)
     
-    # 2. Parallel Processing Path
-    async def process_one(tid: str | int):
-        try:
-            # Use to_thread to keep the event loop responsive during heavy model/API calls
-            res = await asyncio.to_thread(_classifier.classify, tid, threshold)
-            risk = float(res["ensemble_probability"])
-            return {
-                "txid": res.get("txid", tid),
-                "risk_score": risk,
-                "classification": res,
-                "error": None,
-            }
-        except Exception as e:
-            logger.exception("classify failed for %s", tid)
-            return {"txid": tid, "error": str(e)}
+    # 2. Parallel Processing Path with Concurrency Limit
+    # Using a semaphore prevents OOM (Exit Code 137) by limiting concurrent memory-heavy tasks
+    sem = asyncio.Semaphore(10)
 
-    # Process all TXIDs in parallel
+    async def process_one(tid: str | int):
+        async with sem:
+            try:
+                # Use to_thread to keep the event loop responsive during heavy model/API calls
+                res = await asyncio.to_thread(_classifier.classify, tid, threshold)
+                risk = float(res["ensemble_probability"])
+                return {
+                    "txid": res.get("txid", tid),
+                    "risk_score": risk,
+                    "classification": res,
+                    "error": None,
+                }
+            except Exception as e:
+                logger.exception("classify failed for %s", tid)
+                return {"txid": tid, "error": str(e)}
+
+    # Process all TXIDs
     tasks = [process_one(tid) for tid in (known_txids + unknown_txids)]
     all_results = await asyncio.gather(*tasks)
 

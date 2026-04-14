@@ -1,4 +1,5 @@
 {
+  "DIR": "ltr",
   "NAVBAR": {
     "WHY_GRAPH_AI": "Why Graph AI?",
     "FEATURES": "Features",
@@ -117,6 +118,8 @@
       "QUICK_SCAN_BTN": "Quick Scan",
       "PENDING_ALERTS": "Pending Alerts",
       "SCANNED_TODAY": "Scanned Today",
+      "SINGLE_SCANS_TODAY": "Single Scans (TXID)",
+      "BATCH_SCANS_TODAY": "Batch Scans",
       "SYSTEM_CONFIDENCE": "System Confidence",
       "CHART_TITLE": "Transaction Activity (Last 7 Days)",
       "RECENT_HISTORY": "Recent Scans",
@@ -228,6 +231,15 @@
         "RISK": "Risk Score",
         "PREDICTION": "Prediction",
         "DATE": "Date Analyzed"
+      },
+      "TRIAGE_TABLE_DESC_HINT": "(Click any row to investigate)",
+      "NO_NEIGHBORHOOD": "No neighborhood data available.",
+      "ERRORS_LOCAL": {
+        "FILE_REQUIRED": "Please choose a file (.csv or .txt).",
+        "INVALID_FILE": "Invalid file or no transaction IDs found.",
+        "FILE_TOO_LARGE": "File too large.",
+        "SERVICE_UNAVAILABLE": "Analysis service is unavailable.",
+        "NO_EXPORT_DATA": "No illicit transactions found to export."
       }
     },
     "HISTORY": {
@@ -249,9 +261,9 @@
       "PAGINATION_NEXT": "Next",
       "PAGE": "Page",
       "OF": "of",
-      "STATUS_COMPLETED": "Completed",
-      "STATUS_FAILED": "Failed",
-      "STATUS_PENDING": "Pending"
+      "STATUS_PENDING": "Pending",
+      "NO_RESULTS": "No results found for \"{{query}}\"",
+      "TOTAL_RECORDS": "Total Records"
     },
     "WATCHLISTS": {
       "TITLE": "Known Entities (Watchlist)",
@@ -277,7 +289,15 @@
       "TABLE_REASON": "Reason",
       "TABLE_ADDED": "Added",
       "TABLE_ACTION": "Action",
-      "BTN_REMOVE": "Remove"
+      "BTN_REMOVE": "Remove",
+      "ENTITY_TYPES": {
+        "wallet": "Wallet",
+        "transaction": "Transaction"
+      },
+      "STATUS_TYPES": {
+        "blacklisted": "Blacklisted",
+        "whitelisted": "Whitelisted"
+      }
     },
     "AUDIT": {
       "TITLE": "Audit & Security Logs",
@@ -346,5 +366,204 @@
     "NOT_FOUND_BLOCKCHAIN": "TXID not found on the blockchain",
     "INVALID_FORMAT": "Invalid TXID format (must be 64-char hex)",
     "NETWORK_ERROR": "AI service reachability issue. Please check network."
+  },
+  "STORY_TIMELINE": {
+    "TITLE": "The CryptoLens Evolution",
+    "SUBTITLE": "How 14 experimental cycles led to our most reliable AML guardian.",
+    "PHASES": {
+      "PHASE0": {
+        "TITLE": "Hidden Beginning",
+        "WHY": "The earlier work that set the stage, moving from the first attempt to the first meaningful redesign.",
+        "HEADLINE": "Early Prototypes (V1, V2)",
+        "METRIC_LABEL": "Phase Objective:",
+        "METRIC_VAL": "Feasibility Study"
+      },
+      "PHASE1": {
+        "TITLE": "Foundation",
+        "WHY": "Proved the graph approach was workable and showed early evidence that ensembling could beat single models.",
+        "HEADLINE": "The Foundation Story (V3, V4)",
+        "METRIC_LABEL": "V3 Ensemble F1:",
+        "METRIC_VAL": "0.7481"
+      },
+      "PHASE2": {
+        "TITLE": "Breakthrough",
+        "WHY": "Delivered excellent precision and very low false positives, becoming the first strong practical benchmark.",
+        "HEADLINE": "The Breakthrough Benchmark (V5)",
+        "METRIC_LABEL": "Precision:",
+        "METRIC_VAL": "0.8601"
+      },
+      "PHASE3": {
+        "TITLE": "Experimentation",
+        "WHY": "Explored bold research ideas like architecture shifts, learning that high AUC alone isn't enough for a practical model.",
+        "HEADLINE": "The Experimentation Wave (V6-V9)",
+        "METRIC_LABEL": "Peak AUC:",
+        "METRIC_VAL": "0.8793"
+      },
+      "PHASE4": {
+        "TITLE": "Balance",
+        "WHY": "Brought the project back to stronger foundations with better false-positive control using directional graph signals.",
+        "HEADLINE": "Returning to Balance (V10, V11)",
+        "METRIC_LABEL": "F1 Score:",
+        "METRIC_VAL": "0.6074"
+      },
+      "PHASE5": {
+        "TITLE": "Chosen Final",
+        "WHY": "Balanced quality, stability, and practical difficulty best, achieving the highest F1 score among practical versions.",
+        "HEADLINE": "The Chosen Final Balance (V11b)",
+        "METRIC_LABEL": "Final F1:",
+        "METRIC_VAL": "0.6110"
+      },
+      "PHASE6": {
+        "TITLE": "Extensions",
+        "WHY": "Pushed further with semi-supervised leaps and maximum complexity, providing valuable research insights.",
+        "HEADLINE": "Advanced Research (V12-V14)",
+        "METRIC_LABEL": "Max AUC:",
+        "METRIC_VAL": "0.8602"
+      }
+    }
+  },
+  "STORY_PAGE": {
+    "TITLE": "Project Development Story: The Engineering Behind CryptoLens",
+    "SUBTITLE": "A comprehensive journey from data intuition to high-performance Graph Neural Networks.",
+    "NAV": {
+      "OVERVIEW": "Vision & Goals",
+      "TECH_STACK": "Tech Stack",
+      "PHASE0": "Phase 0: The Spark",
+      "PHASE1": "Phase 1: Foundation",
+      "PHASE2": "Phase 2: Breakthrough",
+      "PHASE3": "Phase 3: Experimentation",
+      "PHASE4": "Phase 4: Return to Balance",
+      "PHASE5": "Phase 5: The Final Choice",
+      "PHASE6": "Phase 6: Future Research",
+      "LESSONS": "Engineering Lessons",
+      "QA": "Questions & Answers",
+      "CONCLUSIONS": "Comparison Table"
+    },
+    "TECH_STACK": {
+      "TITLE": "Our Technical Ecosystem",
+      "P1": "To handle the massive scale of the Bitcoin transaction graph, we built a specialized stack focused on speed and graph integrity.",
+      "L1": "Core Framework: PyTorch Geometric (PyG)",
+      "L2": "Model Architectures: GCN, GAT, GraphSAGE, and custom Ens-GNN.",
+      "L3": "Data Pipeline: Pandas + Scikit-Learn (hydration and cleaning).",
+      "L4": "Hardware Support: CUDA-accelerated GPU clusters."
+    },
+    "SECTIONS": {
+      "OVERVIEW": {
+        "TITLE": "Building the Diamond Guardian",
+        "P1": "CryptoLens aims to detect illicit Bitcoin transactions using Graph Neural Networks (GNNs). The project did not grow in one straight line; it evolved through cycles of discovery, failure, and refinement.",
+        "P2": "The problem is essentially finding 'needles in a haystack' where the hay represents billions of legitimate dollars and the needles are sophisticated money laundering patterns.",
+        "QUOTE": "The final chosen version was not the most complicated one. It was the one that gave the best balance between quality, stability, and practical difficulty."
+      },
+      "PHASE0": {
+        "TITLE": "Phase 0 — The Hidden Spark (V1, V2)",
+        "CHALLENGE": "Challenge: How to map raw Bitcoin transaction IDs into a graph format that a GNN can understand without losing temporal context?",
+        "SOLUTION": "Solution: We built an early 'Hydration' pipeline that fetched neighbor nodes and structured them into a static adjacency matrix, proving feasibility.",
+        "DESC": "Before the first visible notebook, V1 and V2 set the stage with feasibility studies and early redesigns. These steps moved the team from 'trying to run code' to 'designing a workflow'."
+      },
+      "PHASE1": {
+        "TITLE": "Phase 1 — Establishing the Foundation (V3, V4)",
+        "CHALLENGE": "Challenge: Single models like GCN often fail on noisy financial data.",
+        "SOLUTION": "Solution: V3 introduced the 'Ensemble' concept, running GCN, GAT, and SAGE in parallel and merging their signals. It was our first major performance victory.",
+        "DESC": "V3 proved the graph approach was workable. V4 then addressed the 'GPU Optimization' bottleneck, introducing cleaner memory management for training large graphs.",
+        "ACHIEVEMENT": "Major Win: Reached 0.7481 Ensemble F1 Score."
+      },
+      "PHASE2": {
+        "TITLE": "Phase 2 — The Precision Breakthrough (V5)",
+        "CHALLENGE": "Challenge: High False Positives were making the results commercially unusable.",
+        "SOLUTION": "Solution: By cleaning the feature space and focusing on local neighborhood signals, V5 achieved the project's first 'Clean' benchmark.",
+        "DESC": "V5 delivered excellent precision (86.01%) and low false positives (40). It established a believer-state for the team: the model could finally be trusted.",
+        "WHY": "This phase established the probability distribution separation we needed."
+      },
+      "PHASE3": {
+        "TITLE": "Phase 3 — The Experimentation Wave (V6-V9)",
+        "CHALLENGE": "Challenge: We wanted more recall. Could we find even more criminals without breaking the precision?",
+        "SOLUTION": "Solution: We experimented with more layers and larger hidden dimensions, leading to a peak AUC of 0.8793 in V7.",
+        "DESC": "This period was research-heavy. V7 showed strong ranking capability, but threshold behavior became difficult to control, teaching us that high AUC is not everything."
+      },
+      "PHASE4": {
+        "TITLE": "Phase 4 — Returning to Stability (V10, V11)",
+        "CHALLENGE": "Challenge: The models from Phase 3 were getting too 'jumpy' and unstable during training.",
+        "SOLUTION": "Solution: V10 returned to simpler foundations. V11 then added 'Directed Structural Information'.",
+        "DESC": "V11 added features accounting for the direction of money flow. This gave the model a more realistic signal and improved false-positive control.",
+        "RESULT": "Stability restored: F1 Score at 0.6074 with improved ranking reliability."
+      },
+      "PHASE5": {
+        "TITLE": "Phase 5 — The Final Decision (Model V11b)",
+        "CHALLENGE": "Challenge: Choosing between 'Research Maximum' and 'Practical Reliability'.",
+        "SOLUTION": "Solution: We chose V11b—the final balanced model that achieved 0.6110 F1 with high interpretability.",
+        "DESC": "V11b is the project's flagship. It balances quality, stability, and practical interpretation best, avoiding the operational complexity of experiments like V14.",
+        "STARK_CHOICE": "Winning Model Stats: 267 True Positives with only 83 False Positives."
+      },
+      "PHASE6": {
+        "TITLE": "Phase 6 — Future & Advanced Research (V12-V14)",
+        "CHALLENGE": "Challenge: Can we further improve the graph representation using advanced feature propagation?",
+        "SOLUTION": "Solution: V12 introduced GFP (Graph Feature Propagation) to spread information faster across nodes.",
+        "DESC": "These versions (V12-V14) represent our 'Moonshot' phase. They reached 0.8602 AUC and remain valuable research extensions for future scaling."
+      }
+    },
+    "QA": {
+      "TITLE": "Critical Engineering Q&A",
+      "Q1": "Why was V11b chosen over the higher-AUC V7?",
+      "A1": "V7 had a higher AUC (0.8793), but its threshold stability was poor. V11b (0.611 F1) provided a much better balance for real-world analysts who need consistent results.",
+      "Q2": "What was the single most impactful feature?",
+      "A2": "Directed Structural Features. Capturing the flow of Bitcoin (In-degrees vs Out-degrees) significantly reduced false positives in V11.",
+      "Q3": "Why use Graph Neural Networks instead of Random Forest?",
+      "A3": "Standard ML only looks at node features (local). GNNs look at the 'neighborhood behavior', detecting laundering patterns that hidden behind layers of transactions.",
+      "Q4": "Was the project successful?",
+      "A4": "Yes. We achieved a high F1 score of 0.611 on highly imbalanced data, providing a production-ready model for AML investigation."
+    },
+    "LESSONS": {
+      "TITLE": "The Engineering Post-Mortem",
+      "HELP_TITLE": "What Clearly Helped",
+      "HURT_TITLE": "What Created Friction",
+      "HELP1": "Focal Loss for handling rare criminal classes.",
+      "HELP2": "Neighbor sampling for efficient GPU memory usage.",
+      "HELP3": "Directed Graph signals (Money directionality).",
+      "HURT1": "Over-calibration causing threshold drift.",
+      "HURT2": "Over-complex architectures hurting explainability.",
+      "HURT3": "Static snapshots failing to capture temporal shifts."
+    },
+    "COMPARISON": {
+      "TITLE": "Metrics Evolution Dashboard",
+      "SUBTITLE": "A raw data comparison of all 14 experimental cycles.",
+      "TABLE": {
+        "VERSION": "Iteration",
+        "F1": "F1 Score",
+        "AUC": "AUC",
+        "PRECISION": "Precision",
+        "RECALL": "Recall",
+        "TP": "True Positives",
+        "FP": "False Positives"
+      }
+    },
+    "FINAL_TAKEAWAY": {
+      "TEXT": "Engineering is the Art of Choice.",
+      "SUB": "CryptoLens succeeded by prioritizing stability over unnecessary complexity."
+    },
+    "BACK_TO_DASHBOARD": "Back to Dashboard",
+    "LABELS": {
+      "CHALLENGE": "Challenge",
+      "SOLUTION": "Solution",
+      "DECISION": "Decision",
+      "EXECUTION": "Execution",
+      "MOONSHOT": "Moonshot Challenge",
+      "ADVANCED_SOLUTION": "Advanced Solution",
+      "PRECISION": "Precision",
+      "RECALL": "Recall",
+      "AUC": "AUC",
+      "FP": "False Positives",
+      "TP": "True Positives",
+      "F1": "Benchmark F1",
+      "MAX_POWER": "Maximum Separation Power",
+      "DIALOGUES": "Engineering Dialogues"
+    },
+    "CAPTIONS": {
+      "JOURNEY": "The 14-notebook evolution journey of CryptoLens.",
+      "ENSEMBLE": "Ensuring that ensembling out-performs individual GNN models.",
+      "EDA": "Feature distribution analysis and neighborhood signal extraction.",
+      "STABILITY": "Re-aligning the training process with directed graph signals.",
+      "ARCHITECTURE": "V11b - The Definitive Chosen Architecture",
+      "GFP": "Deep Dive into Graph Feature Propagation (GFP)."
+    }
   }
 }

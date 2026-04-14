@@ -42,7 +42,10 @@ export class OverviewComponent implements OnInit {
   error = signal<string | null>(null);
 
   quickScanForm = this.fb.group({
-    txid: ['', [Validators.required, Validators.minLength(64), Validators.maxLength(64), Validators.pattern(/^[a-fA-F0-9]+$/)]]
+    txid: ['', [
+      Validators.required, 
+      Validators.pattern(/^([a-fA-F0-9]{64}|[0-9]{1,15})$/)
+    ]]
   });
 
   private readonly fallbackStats: DashboardStatsDto = {

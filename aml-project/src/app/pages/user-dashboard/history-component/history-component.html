@@ -64,7 +64,7 @@
       </div>
     } @else if (filteredItems().length === 0) {
       <div class="rounded-2xl border border-slate-700 bg-slate-800/30 p-12 text-center">
-        <p class="text-slate-500">{{ 'No results found for "' + searchQuery() + '"' }}</p>
+        <p class="text-slate-500">{{ 'DASHBOARD.HISTORY.NO_RESULTS' | translate:{ query: searchQuery() } }}</p>
       </div>
     } @else {
       <!-- ════ TABLE ════ -->

@@ -20,3 +20,20 @@ export const authGuard: CanActivateFn = () => {
   }
   return router.createUrlTree(['/auth/login']);
 };
+
+/**
+ * Guard that prevents authenticated users from accessing public/auth pages.
+ * Redirects to /user/dashboard if already logged in.
+ */
+export const guestGuard: CanActivateFn = () => {
+  const platformId = inject(PLATFORM_ID);
+  if (!isPlatformBrowser(platformId)) {
+    return true;
+  }
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  if (auth.isAuthenticated()) {
+    return router.createUrlTree(['/user/dashboard']);
+  }
+  return true;
+};

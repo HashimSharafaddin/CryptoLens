@@ -1,0 +1,384 @@
+<div class="story-page" [dir]="'DIR' | translate">
+  <div class="story-container">
+
+    <!-- STICKY SIDE NAV -->
+    <aside class="story-nav">
+      <div class="nav-card">
+        <h3>{{ 'STORY_PAGE.NAV.OVERVIEW' | translate }}</h3>
+        <ul>
+          <li><a (click)="scrollTo('overview')" [class.active]="activeSection() === 'overview'">{{ 'STORY_PAGE.NAV.OVERVIEW' | translate }}</a></li>
+          <li><a (click)="scrollTo('tech-stack')" [class.active]="activeSection() === 'tech-stack'">{{ 'STORY_PAGE.NAV.TECH_STACK' | translate }}</a></li>
+          <li><a (click)="scrollTo('phase0')" [class.active]="activeSection() === 'phase0'">{{ 'STORY_PAGE.NAV.PHASE0' | translate }}</a></li>
+          <li><a (click)="scrollTo('phase1')" [class.active]="activeSection() === 'phase1'">{{ 'STORY_PAGE.NAV.PHASE1' | translate }}</a></li>
+          <li><a (click)="scrollTo('phase2')" [class.active]="activeSection() === 'phase2'">{{ 'STORY_PAGE.NAV.PHASE2' | translate }}</a></li>
+          <li><a (click)="scrollTo('phase3')" [class.active]="activeSection() === 'phase3'">{{ 'STORY_PAGE.NAV.PHASE3' | translate }}</a></li>
+          <li><a (click)="scrollTo('phase4')" [class.active]="activeSection() === 'phase4'">{{ 'STORY_PAGE.NAV.PHASE4' | translate }}</a></li>
+          <li><a (click)="scrollTo('phase5')" [class.active]="activeSection() === 'phase5'">{{ 'STORY_PAGE.NAV.PHASE5' | translate }}</a></li>
+          <li><a (click)="scrollTo('phase6')" [class.active]="activeSection() === 'phase6'">{{ 'STORY_PAGE.NAV.PHASE6' | translate }}</a></li>
+          <li><a (click)="scrollTo('lessons')" [class.active]="activeSection() === 'lessons'">{{ 'STORY_PAGE.NAV.LESSONS' | translate }}</a></li>
+          <li><a (click)="scrollTo('qa')" [class.active]="activeSection() === 'qa'">{{ 'STORY_PAGE.NAV.QA' | translate }}</a></li>
+          <li><a (click)="scrollTo('conclusions')" [class.active]="activeSection() === 'conclusions'">{{ 'STORY_PAGE.NAV.CONCLUSIONS' | translate }}</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="story-content">
+
+      <!-- HEADER -->
+      <section id="overview" class="header-section">
+        <div class="overline">{{ 'STORY_TIMELINE.TITLE' | translate }}</div>
+        <h1>{{ 'STORY_PAGE.TITLE' | translate }}</h1>
+        <p class="subtitle">{{ 'STORY_PAGE.SUBTITLE' | translate }}</p>
+
+        <div class="img-container mt-12">
+          <img src="/CryptoLens Project Story/story_timeline_versions.png" alt="Project Timeline" class="w-full rounded-2xl shadow-2xl" />
+          <div class="caption">{{ 'STORY_PAGE.CAPTIONS.JOURNEY' | translate }}</div>
+        </div>
+
+        <div class="phase-card mt-8 highlight-card">
+          <div class="flex items-center gap-3 mb-4">
+             <mat-icon class="text-blue-500">visibility</mat-icon>
+             <h2 class="m-0">{{ 'STORY_PAGE.SECTIONS.OVERVIEW.TITLE' | translate }}</h2>
+          </div>
+          <p>{{ 'STORY_PAGE.SECTIONS.OVERVIEW.P1' | translate }}</p>
+          <p class="mt-4">{{ 'STORY_PAGE.SECTIONS.OVERVIEW.P2' | translate }}</p>
+          <div class="quote-box p-8 border-s-4 border-blue-500 bg-blue-500/5 rounded-e-2xl italic mt-6">
+            "{{ 'STORY_PAGE.SECTIONS.OVERVIEW.QUOTE' | translate }}"
+          </div>
+        </div>
+      </section>
+
+      <!-- TECH STACK -->
+      <section id="tech-stack" class="pt-20">
+        <div class="phase-card bg-slate-900/40 border-slate-800">
+           <h2 class="text-white mb-6 flex items-center gap-3">
+              <mat-icon>terminal</mat-icon>
+              {{ 'STORY_PAGE.TECH_STACK.TITLE' | translate }}
+           </h2>
+           <p class="text-slate-400 mb-8">{{ 'STORY_PAGE.TECH_STACK.P1' | translate }}</p>
+           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="tech-item"><mat-icon>memory</mat-icon> {{ 'STORY_PAGE.TECH_STACK.L1' | translate }}</div>
+              <div class="tech-item"><mat-icon>hub</mat-icon> {{ 'STORY_PAGE.TECH_STACK.L2' | translate }}</div>
+              <div class="tech-item"><mat-icon>storage</mat-icon> {{ 'STORY_PAGE.TECH_STACK.L3' | translate }}</div>
+              <div class="tech-item"><mat-icon>speed</mat-icon> {{ 'STORY_PAGE.TECH_STACK.L4' | translate }}</div>
+           </div>
+        </div>
+      </section>
+
+      <!-- PHASE 0 -->
+      <section id="phase0">
+        <div class="phase-card">
+          <span class="badge">{{ 'STORY_PAGE.NAV.PHASE0' | translate }}</span>
+          <h2>{{ 'STORY_PAGE.SECTIONS.PHASE0.TITLE' | translate }}</h2>
+
+          <div class="challenge-solution-box my-6">
+             <div class="challenge">
+                 {{ 'STORY_PAGE.SECTIONS.PHASE0.CHALLENGE' | translate }}
+             </div>
+             <div class="solution mt-4">
+                {{ 'STORY_PAGE.SECTIONS.PHASE0.SOLUTION' | translate }}
+             </div>
+          </div>
+
+          <p class="text-slate-300">{{ 'STORY_PAGE.SECTIONS.PHASE0.DESC' | translate }}</p>
+        </div>
+      </section>
+
+      <!-- PHASE 1 -->
+      <section id="phase1">
+        <div class="phase-card">
+          <span class="badge">{{ 'STORY_PAGE.NAV.PHASE1' | translate }}</span>
+          <h2>{{ 'STORY_PAGE.SECTIONS.PHASE1.TITLE' | translate }}</h2>
+
+          <div class="challenge-solution-box my-6">
+             <div class="challenge">
+                {{ 'STORY_PAGE.SECTIONS.PHASE1.CHALLENGE' | translate }}
+             </div>
+             <div class="solution mt-4">
+                {{ 'STORY_PAGE.SECTIONS.PHASE1.SOLUTION' | translate }}
+             </div>
+          </div>
+
+          <div class="img-container my-6">
+            <img src="/CryptoLens Project Story/v3_ensemble_comparison.png" alt="V3 Ensemble" class="w-full rounded-xl" />
+            <div class="caption">{{ 'STORY_PAGE.CAPTIONS.ENSEMBLE' | translate }}</div>
+          </div>
+
+          <p class="mb-4">{{ 'STORY_PAGE.SECTIONS.PHASE1.DESC' | translate }}</p>
+          <div class="p-6 bg-emerald-500/10 rounded-2xl border border-emerald-500/20">
+             <span class="text-emerald-400 font-black text-xl">{{ 'STORY_PAGE.SECTIONS.PHASE1.ACHIEVEMENT' | translate }}</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- PHASE 2 -->
+      <section id="phase2">
+        <div class="phase-card">
+          <span class="badge">{{ 'STORY_PAGE.NAV.PHASE2' | translate }}</span>
+          <h2>{{ 'STORY_PAGE.SECTIONS.PHASE2.TITLE' | translate }}</h2>
+
+          <div class="challenge-solution-box my-6">
+             <div class="challenge">
+               {{ 'STORY_PAGE.SECTIONS.PHASE2.CHALLENGE' | translate }}
+             </div>
+             <div class="solution mt-4">
+                 {{ 'STORY_PAGE.SECTIONS.PHASE2.SOLUTION' | translate }}
+             </div>
+          </div>
+
+          <div class="img-container">
+            <img src="/CryptoLens Project Story/final_eda_dashboard.png" alt="EDA Dashboard" class="w-full rounded-xl" />
+            <div class="caption">{{ 'STORY_PAGE.CAPTIONS.EDA' | translate }}</div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-4 mb-8">
+            <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 text-center">
+              <div class="text-xs text-slate-500 mb-1">{{ 'STORY_PAGE.LABELS.PRECISION' | translate }}</div>
+              <div class="text-2xl font-bold text-white">86.01%</div>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 text-center">
+              <div class="text-xs text-slate-500 mb-1">{{ 'STORY_PAGE.LABELS.FP' | translate }}</div>
+              <div class="text-2xl font-bold text-rose-400">40</div>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 text-center">
+              <div class="text-xs text-slate-500 mb-1">{{ 'STORY_PAGE.LABELS.AUC' | translate }}</div>
+              <div class="text-2xl font-bold text-white">0.8353</div>
+            </div>
+          </div>
+
+          <p>{{ 'STORY_PAGE.SECTIONS.PHASE2.DESC' | translate }}</p>
+          <p class="mt-4 italic text-sm text-slate-500">{{ 'STORY_PAGE.SECTIONS.PHASE2.WHY' | translate }}</p>
+        </div>
+      </section>
+
+      <!-- PHASE 3 -->
+      <section id="phase3">
+        <div class="phase-card">
+          <span class="badge">{{ 'STORY_PAGE.NAV.PHASE3' | translate }}</span>
+          <h2>{{ 'STORY_PAGE.SECTIONS.PHASE3.TITLE' | translate }}</h2>
+
+          <div class="challenge-solution-box mt-6">
+             <div class="challenge">
+                {{ 'STORY_PAGE.SECTIONS.PHASE3.CHALLENGE' | translate }}
+             </div>
+             <div class="solution mt-4">
+                 {{ 'STORY_PAGE.SECTIONS.PHASE3.SOLUTION' | translate }}
+             </div>
+          </div>
+
+          <div class="my-8 flex items-center justify-between p-8 rounded-3xl bg-gradient-to-r from-slate-900 to-slate-800 border border-slate-700">
+             <div>
+                <div class="text-xs uppercase tracking-widest text-slate-500 mb-2">{{ 'STORY_PAGE.LABELS.MAX_POWER' | translate }}</div>
+                <div class="text-5xl font-black text-white">0.8793 <span class="text-xl text-slate-600">{{ 'STORY_PAGE.LABELS.AUC' | translate }}</span></div>
+             </div>
+<!--             <div class="text-right max-w-[200px]">-->
+<!--                <p class="text-xs text-slate-400 leading-relaxed">{{ 'STORY_TIMELINE.PHASE3.HEADLINE' | translate }}</p>-->
+<!--             </div>-->
+          </div>
+
+          <p>{{ 'STORY_PAGE.SECTIONS.PHASE3.DESC' | translate }}</p>
+        </div>
+      </section>
+
+      <!-- PHASE 4 -->
+      <section id="phase4">
+        <div class="phase-card">
+          <span class="badge">{{ 'STORY_PAGE.NAV.PHASE4' | translate }}</span>
+          <h2>{{ 'STORY_PAGE.SECTIONS.PHASE4.TITLE' | translate }}</h2>
+
+          <div class="challenge-solution-box my-6">
+             <div class="challenge">
+                {{ 'STORY_PAGE.SECTIONS.PHASE4.CHALLENGE' | translate }}
+             </div>
+             <div class="solution mt-4">
+             {{ 'STORY_PAGE.SECTIONS.PHASE4.SOLUTION' | translate }}
+             </div>
+          </div>
+
+          <div class="img-container">
+            <img src="/CryptoLens Project Story/v5_training_curves.png" alt="Training Stability" class="w-full rounded-xl" />
+            <div class="caption">{{ 'STORY_PAGE.CAPTIONS.STABILITY' | translate }}</div>
+          </div>
+
+          <p class="mb-4">{{ 'STORY_PAGE.SECTIONS.PHASE4.DESC' | translate }}</p>
+          <div class="text-emerald-400 font-black text-lg p-5 rounded-2xl bg-emerald-500/5 border border-emerald-500/10">
+             {{ 'STORY_PAGE.SECTIONS.PHASE4.RESULT' | translate }}
+          </div>
+        </div>
+      </section>
+
+      <!-- PHASE 5 - FINAL CHOICE -->
+      <section id="phase5">
+        <div class="phase-card final-choice-card">
+          <div class="shine"></div>
+          <span class="badge bg-blue-500 text-white">{{ 'STORY_PAGE.NAV.PHASE5' | translate }}</span>
+          <h2 class="text-3xl font-black mt-4">{{ 'STORY_PAGE.SECTIONS.PHASE5.TITLE' | translate }}</h2>
+
+          <div class="challenge-solution-box my-8 border-blue-500/30">
+             <div class="challenge">
+                {{ 'STORY_PAGE.SECTIONS.PHASE5.CHALLENGE' | translate }}
+             </div>
+             <div class="solution mt-4 text-blue-400">
+                {{ 'STORY_PAGE.SECTIONS.PHASE5.SOLUTION' | translate }}
+             </div>
+          </div>
+
+          <div class="img-container border-2 border-blue-500/50 shadow-[0_0_50px_rgba(59,130,246,0.2)]">
+            <img src="/CryptoLens Project Story/final_results_dashboard.png" alt="Final Dashboard" class="w-full rounded-xl" />
+            <div class="caption text-blue-500 font-bold uppercase tracking-widest text-xs">{{ 'STORY_PAGE.CAPTIONS.ARCHITECTURE' | translate }}</div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8 my-10">
+             <div class="summary-stat">
+                <span class="label">{{ 'STORY_PAGE.LABELS.F1' | translate }}</span>
+                <span class="value">0.6110</span>
+             </div>
+             <div class="summary-stat">
+                <span class="label">{{ 'STORY_PAGE.LABELS.TP' | translate }}</span>
+                <span class="value">267</span>
+             </div>
+          </div>
+
+          <p class="text-slate-300 leading-relaxed">{{ 'STORY_PAGE.SECTIONS.PHASE5.DESC' | translate }}</p>
+          <div class="mt-8 p-6 bg-blue-500 rounded-3xl text-white font-black text-xl text-center">
+             "{{ 'STORY_PAGE.SECTIONS.PHASE5.STARK_CHOICE' | translate }}"
+          </div>
+        </div>
+      </section>
+
+      <!-- PHASE 6 -->
+      <section id="phase6">
+        <div class="phase-card">
+          <span class="badge">{{ 'STORY_PAGE.NAV.PHASE6' | translate }}</span>
+          <h2>{{ 'STORY_PAGE.SECTIONS.PHASE6.TITLE' | translate }}</h2>
+
+          <div class="challenge-solution-box my-6">
+             <div class="challenge">
+               {{ 'STORY_PAGE.SECTIONS.PHASE6.CHALLENGE' | translate }}
+             </div>
+             <div class="solution mt-4">
+               {{ 'STORY_PAGE.SECTIONS.PHASE6.SOLUTION' | translate }}
+             </div>
+          </div>
+
+          <div class="img-container">
+            <img src="/CryptoLens Project Story/v12_architecture_diagram.png" alt="V12 Architecture" class="w-full rounded-xl" />
+            <div class="caption">{{ 'STORY_PAGE.CAPTIONS.GFP' | translate }}</div>
+          </div>
+
+          <p>{{ 'STORY_PAGE.SECTIONS.PHASE6.DESC' | translate }}</p>
+        </div>
+      </section>
+
+      <!-- LESSONS -->
+      <section id="lessons" class="pt-20">
+        <div class="phase-card bg-slate-900 border-slate-700">
+           <h2 class="text-3xl mb-12">{{ 'STORY_PAGE.LESSONS.TITLE' | translate }}</h2>
+
+           <div class="grid md:grid-cols-2 gap-12">
+              <div class="lesson-col">
+                 <h3 class="flex items-center gap-3 text-emerald-400 mb-6 font-black uppercase text-sm tracking-widest">
+                    <mat-icon>verified</mat-icon>
+                    {{ 'STORY_PAGE.LESSONS.HELP_TITLE' | translate }}
+                 </h3>
+                 <ul class="lesson-list help">
+                    <li>{{ 'STORY_PAGE.LESSONS.HELP1' | translate }}</li>
+                    <li>{{ 'STORY_PAGE.LESSONS.HELP2' | translate }}</li>
+                    <li>{{ 'STORY_PAGE.LESSONS.HELP3' | translate }}</li>
+                 </ul>
+              </div>
+              <div class="lesson-col">
+                 <h3 class="flex items-center gap-3 text-rose-400 mb-6 font-black uppercase text-sm tracking-widest">
+                    <mat-icon>error_outline</mat-icon>
+                    {{ 'STORY_PAGE.LESSONS.HURT_TITLE' | translate }}
+                 </h3>
+                 <ul class="lesson-list hurt">
+                    <li>{{ 'STORY_PAGE.LESSONS.HURT1' | translate }}</li>
+                    <li>{{ 'STORY_PAGE.LESSONS.HURT2' | translate }}</li>
+                    <li>{{ 'STORY_PAGE.LESSONS.HURT3' | translate }}</li>
+                 </ul>
+              </div>
+           </div>
+        </div>
+      </section>
+
+      <!-- QA SECTION -->
+      <section id="qa" class="pt-20">
+          <div class="section-title mb-10">
+            <h2 class="text-3xl mt-2">{{ 'STORY_PAGE.QA.TITLE' | translate }}</h2>
+          </div>
+
+         <div class="qa-grid space-y-6">
+            <div class="qa-item">
+               <div class="question">{{ 'STORY_PAGE.QA.Q1' | translate }}</div>
+               <div class="answer">{{ 'STORY_PAGE.QA.A1' | translate }}</div>
+            </div>
+            <div class="qa-item">
+               <div class="question">{{ 'STORY_PAGE.QA.Q2' | translate }}</div>
+               <div class="answer">{{ 'STORY_PAGE.QA.A2' | translate }}</div>
+            </div>
+            <div class="qa-item">
+               <div class="question">{{ 'STORY_PAGE.QA.Q3' | translate }}</div>
+               <div class="answer">{{ 'STORY_PAGE.QA.A3' | translate }}</div>
+            </div>
+            <div class="qa-item">
+               <div class="question">{{ 'STORY_PAGE.QA.Q4' | translate }}</div>
+               <div class="answer">{{ 'STORY_PAGE.QA.A4' | translate }}</div>
+            </div>
+         </div>
+      </section>
+
+      <!-- COMPARISON DASHBOARD -->
+      <section id="conclusions" class="pt-32">
+        <div class="section-title mb-8">
+           <h2 class="text-4xl font-black mb-2">{{ 'STORY_PAGE.COMPARISON.TITLE' | translate }}</h2>
+           <p class="text-slate-500">{{ 'STORY_PAGE.COMPARISON.SUBTITLE' | translate }}</p>
+        </div>
+
+        <div class="comparison-table-wrapper rounded-3xl overflow-hidden border border-slate-800">
+          <table>
+            <thead>
+              <tr>
+                <th>{{ 'STORY_PAGE.COMPARISON.TABLE.VERSION' | translate }}</th>
+                <th>{{ 'STORY_PAGE.COMPARISON.TABLE.F1' | translate }}</th>
+                <th>{{ 'STORY_PAGE.COMPARISON.TABLE.AUC' | translate }}</th>
+                <th>{{ 'STORY_PAGE.COMPARISON.TABLE.PRECISION' | translate }}</th>
+                <th>{{ 'STORY_PAGE.COMPARISON.TABLE.RECALL' | translate }}</th>
+                <th>{{ 'STORY_PAGE.COMPARISON.TABLE.TP' | translate }}</th>
+                <th>{{ 'STORY_PAGE.COMPARISON.TABLE.FP' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of comparisonData; track row.version) {
+                <tr [class.focus]="row.isChoice">
+                  <td [class.highlight]="row.isChoice">{{ row.version }}</td>
+                  <td [class.weight-bold]="row.isChoice">{{ row.f1 }}</td>
+                  <td>{{ row.auc }}</td>
+                  <td>{{ row.precision }}</td>
+                  <td>{{ row.recall }}</td>
+                  <td>{{ row.tp }}</td>
+                  <td>{{ row.fp }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- FINAL TAKEAWAY -->
+        <div class="takeaway-block">
+          <mat-icon class="text-blue-500 text-6xl mb-6">workspace_premium</mat-icon>
+          <h2>{{ 'STORY_PAGE.FINAL_TAKEAWAY.TEXT' | translate }}</h2>
+          <p class="mt-8 text-slate-400 font-mono tracking-widest">{{ 'STORY_PAGE.FINAL_TAKEAWAY.SUB' | translate }}</p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FAB RETURN -->
+    <button class="fab-return shadow-[0_20px_50px_rgba(59,130,246,0.3)]" (click)="returnToDashboard()">
+      <mat-icon>dashboard</mat-icon>
+    </button>
+
+  </div>
+</div>

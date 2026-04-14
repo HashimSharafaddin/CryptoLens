@@ -100,7 +100,7 @@ export class TransactionsUploadComponent {
     const file = this.selectedFile();
     if (!file) {
       this.uploadForm.markAllAsTouched();
-      this.error.set('Please choose a file (.csv or .txt).');
+      this.error.set(this.translate.instant('DASHBOARD.UPLOAD.ERRORS_LOCAL.FILE_REQUIRED'));
       return;
     }
     const threshold = this.uploadForm.getRawValue().threshold;
@@ -113,9 +113,9 @@ export class TransactionsUploadComponent {
       error: (err) => {
         this.error.set(
           getErrorMessage(err, {
-            400: 'Invalid file or no transaction IDs found.',
-            413: 'File too large.',
-            503: 'Analysis service is unavailable.',
+            400: this.translate.instant('DASHBOARD.UPLOAD.ERRORS_LOCAL.INVALID_FILE'),
+            413: this.translate.instant('DASHBOARD.UPLOAD.ERRORS_LOCAL.FILE_TOO_LARGE'),
+            503: this.translate.instant('DASHBOARD.UPLOAD.ERRORS_LOCAL.SERVICE_UNAVAILABLE'),
           }),
         );
         this.loading.set(false);
@@ -156,7 +156,7 @@ export class TransactionsUploadComponent {
 
     const illicitTxs = res.results.filter(r => this.predictionLabel(r.classification) === 'Illicit');
     if (illicitTxs.length === 0) {
-      alert(this.router.url.includes('ar') ? 'لم يتم العثور على عمليات غير شرعية لتصديرها.' : 'No illicit transactions found to export.');
+      alert(this.translate.instant('DASHBOARD.UPLOAD.ERRORS_LOCAL.NO_EXPORT_DATA'));
       return;
     }
 

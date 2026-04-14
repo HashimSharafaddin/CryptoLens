@@ -28,7 +28,7 @@ Usage:
     python bitcoin_txid_classifier.py --txid <TXID> --threshold adj
 """
 
-import os, sys, json, time, warnings, argparse, textwrap
+import os, sys, json, time, warnings, argparse, textwrap, threading
 warnings.filterwarnings('ignore')
 
 import numpy as np
@@ -266,11 +266,15 @@ def load_artifacts():
 
 _elliptic_cache = {}  # cache so we only load the CSVs once
 
+_elliptic_cache = None
+_load_lock = threading.Lock()
+
 def load_elliptic_data():
     """Load Elliptic dataset into memory (cached after first call)."""
     global _elliptic_cache
-    if _elliptic_cache:
-        return _elliptic_cache
+    with _load_lock:
+        if _elliptic_cache:
+            return _elliptic_cache
 
     print("Loading Elliptic dataset for exact TXID lookup...")
     features_path = DATA_DIR / 'elliptic_txs_features.csv'
@@ -297,8 +301,19 @@ def load_elliptic_data():
     df['label'] = df['label'].fillna(-1).astype(int)
 
     txid_to_idx = {int(t): i for i, t in enumerate(df['txId'])}
+
+    # Build adjacency index for fast neighbor lookups in get_elliptic_neighborhood
+    adj_out = {}
+    adj_in = {}
+    for src, dst in edges.values:
+        adj_out.setdefault(int(src), []).append(int(dst))
+        adj_in.setdefault(int(dst), []).append(int(src))
+
     _elliptic_cache = {
-        'df': df, 'edges': edges,
+        'df': df, 
+        'edges': edges,
+        'adj_out': adj_out,
+        'adj_in': adj_in,
         'txid_to_idx': txid_to_idx,
         'n_nodes': len(df),
     }
@@ -842,24 +857,21 @@ def get_top_features(x_vec: np.ndarray, ensemble_prob: float, is_heuristic: bool
     top_5 = sorted(impacts, key=lambda x: x['abs_impact'], reverse=True)[:5]
     return top_5
 
-def get_elliptic_neighborhood(txid_int: int, edges_df, txid_to_idx, df, ensemble_prob: float, limit=10):
-    """Extract 1-hop neighbors for an Elliptic TXID. Target risk uses the real ensemble probability."""
-    neighbors_src = edges_df[edges_df['src'] == txid_int].head(limit)
-    neighbors_dst = edges_df[edges_df['dst'] == txid_int].head(limit)
-
+def get_elliptic_neighborhood(txid_int: int, adj_out: dict, adj_in: dict, ensemble_prob: float, limit=10):
+    """Extract 1-hop neighbors using pre-indexed adjacency lists (fast & low memory)."""
     nodes = [{"id": str(txid_int), "label": f"TX {txid_int}", "type": "target", "risk": round(ensemble_prob, 4)}]
     edges = []
-
     seen = {txid_int}
-    for _, row in neighbors_src.iterrows():
-        nid = int(row['dst'])
+
+    # Outgoing (nodes we send to)
+    for nid in adj_out.get(txid_int, [])[:limit]:
         if nid not in seen:
             nodes.append({"id": str(nid), "label": f"TX {nid}", "type": "neighbor", "risk": None})
             seen.add(nid)
         edges.append({"from": str(txid_int), "to": str(nid), "weight": 1.0})
 
-    for _, row in neighbors_dst.iterrows():
-        nid = int(row['src'])
+    # Incoming (nodes we receive from)
+    for nid in adj_in.get(txid_int, [])[:limit]:
         if nid not in seen:
             nodes.append({"id": str(nid), "label": f"TX {nid}", "type": "neighbor", "risk": None})
             seen.add(nid)
@@ -1145,7 +1157,8 @@ class AMLClassifier:
         print(report)
         # Get XAI data
         top_features = get_top_features(self._x_tensor[node_idx].cpu().numpy(), prob, is_heuristic=False)
-        neighborhood = get_elliptic_neighborhood(txid_int, load_elliptic_data()['edges'], self._txid_to_idx, self._elliptic_df, prob)
+        cache = load_elliptic_data()
+        neighborhood = get_elliptic_neighborhood(txid_int, cache['adj_out'], cache['adj_in'], prob)
         
         # Inject attention into neighborhood if available
         if result.get('attention'):

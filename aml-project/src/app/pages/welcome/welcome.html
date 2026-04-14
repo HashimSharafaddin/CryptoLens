@@ -42,7 +42,7 @@
         <div class="relative">
           <button (click)="isLangMenuOpen = !isLangMenuOpen; isAuthMenuOpen = false" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white border border-slate-700 text-sm font-medium transition-all focus:outline-none">
             <mat-icon class="text-[18px] w-[18px] h-[18px]">language</mat-icon>
-            {{ currentLang === 'ar' ? 'العربية' : 'EN' }}
+            {{ currentLang === 'ar' ? 'AR' : 'EN' }}
             <mat-icon class="text-[18px] w-[18px] h-[18px] transition-transform" [class.rotate-180]="isLangMenuOpen">expand_more</mat-icon>
           </button>
 
@@ -171,71 +171,6 @@
     </div>
   </section>
 
-  <!-- 4. ML Analytics -->
-  <section id="features" class="relative z-10 py-24 bg-slate-900/50">
-    <div class="container mx-auto px-6">
-      <div class="text-center mb-16">
-        <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">{{ 'WELCOME.ML_ANALYTICS.TITLE' | translate }}</h2>
-        <p class="text-slate-400 text-lg">{{ 'WELCOME.ML_ANALYTICS.SUBTITLE' | translate }}</p>
-      </div>
-
-      <div class="space-y-24">
-        <!-- Image 1 -->
-        <div class="grid md:grid-cols-2 gap-12 items-center">
-          <div class="rounded-2xl overflow-hidden border border-slate-700/50 shadow-2xl hover:border-blue-500/50 transition-colors">
-            <img src="/images/eda_v_final.png" alt="Exploratory Data Analysis" class="w-full h-auto" />
-          </div>
-          <div>
-            <h3 class="text-2xl font-bold text-white mb-4 flex items-center gap-3">
-              <span class="w-8 h-8 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center text-sm border border-blue-500/30">1</span>
-              {{ 'WELCOME.ML_ANALYTICS.F1_TITLE' | translate }}
-            </h3>
-            <div class="space-y-4 text-slate-400 text-sm leading-relaxed">
-              <p>{{ 'WELCOME.ML_ANALYTICS.F1_P1' | translate }}</p>
-              <p>{{ 'WELCOME.ML_ANALYTICS.F1_P2' | translate }}</p>
-              <p>{{ 'WELCOME.ML_ANALYTICS.F1_P3' | translate }}</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Image 2 -->
-        <div class="grid md:grid-cols-2 gap-12 items-center" [class]="currentLang === 'ar' ? '' : 'direction-ltr-specific'">
-          <div class="order-2 md:order-1">
-            <h3 class="text-2xl font-bold text-white mb-4 flex items-center gap-3">
-              <span class="w-8 h-8 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center text-sm border border-blue-500/30">2</span>
-              {{ 'WELCOME.ML_ANALYTICS.F2_TITLE' | translate }}
-            </h3>
-            <div class="space-y-4 text-slate-400 text-sm leading-relaxed">
-              <p>{{ 'WELCOME.ML_ANALYTICS.F2_P1' | translate }}</p>
-              <p>{{ 'WELCOME.ML_ANALYTICS.F2_P2' | translate }}</p>
-              <p>{{ 'WELCOME.ML_ANALYTICS.F2_P3' | translate }}</p>
-            </div>
-          </div>
-          <div class="order-1 md:order-2 rounded-2xl overflow-hidden border border-slate-700/50 shadow-2xl hover:border-cyan-500/50 transition-colors bg-slate-800">
-            <img src="/images/training_curves_final.png" alt="Training Curves" class="w-full h-auto" />
-          </div>
-        </div>
-
-        <!-- Image 3 -->
-        <div class="grid md:grid-cols-2 gap-12 items-center">
-          <div class="rounded-2xl overflow-hidden border border-slate-700/50 shadow-2xl hover:border-emerald-500/50 transition-colors">
-            <img src="/images/results_dashboard_final.png" alt="Results Dashboard" class="w-full h-auto" />
-          </div>
-          <div>
-            <h3 class="text-2xl font-bold text-white mb-4 flex items-center gap-3">
-              <span class="w-8 h-8 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center text-sm border border-blue-500/30">3</span>
-              {{ 'WELCOME.ML_ANALYTICS.F3_TITLE' | translate }}
-            </h3>
-            <div class="space-y-4 text-slate-400 text-sm leading-relaxed">
-              <p>{{ 'WELCOME.ML_ANALYTICS.F3_P1' | translate }}</p>
-              <p>{{ 'WELCOME.ML_ANALYTICS.F3_P2' | translate }}</p>
-              <p>{{ 'WELCOME.ML_ANALYTICS.F3_P3' | translate }}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
 
   <!-- 5. Interactive Teaser -->
   <section id="how-it-works" class="relative z-10 py-24 bg-slate-900 border-y border-slate-800/50">
@@ -308,7 +243,44 @@
     </div>
   </section>
 
-  <!-- 6. Benefits -->
+  <!-- 6. Project Story / Case Study CTA -->
+  <section class="relative z-10 py-24 bg-gradient-to-b from-slate-900 to-slate-950">
+    <div class="container mx-auto px-6">
+      <div class="bg-slate-800/40 backdrop-blur-xl border border-slate-700 rounded-[3rem] p-12 lg:p-20 flex flex-col lg:flex-row items-center gap-12 overflow-hidden relative">
+        <div class="absolute top-0 right-0 w-96 h-96 bg-blue-500/10 rounded-full blur-[100px] -mr-48 -mt-48"></div>
+
+        <div class="flex-1 relative z-10 text-center lg:text-start">
+          <span class="text-blue-500 font-bold uppercase tracking-widest text-sm mb-4 block">{{ 'STORY_PAGE.TITLE' | translate }}</span>
+          <h2 class="text-4xl lg:text-5xl font-black text-white mb-6 leading-tight">
+            {{ 'WELCOME.ML_ANALYTICS.SUBTITLE' | translate }}
+          </h2>
+          <p class="text-slate-400 text-lg mb-8 max-w-2xl">
+            {{ 'STORY_PAGE.SUBTITLE' | translate }}
+          </p>
+          <a routerLink="/story" class="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold transition-all shadow-xl shadow-blue-600/20 group">
+            {{ 'STORY_PAGE.TITLE' | translate }}
+            <mat-icon class="transition-transform group-hover:translate-x-1" [class.rotate-180]="currentLang === 'ar'">arrow_forward</mat-icon>
+          </a>
+        </div>
+
+        <div class="flex-1 relative z-10">
+          <div class="relative group cursor-pointer" routerLink="/story">
+             <div class="absolute inset-0 bg-blue-500/20 rounded-2xl blur-2xl group-hover:bg-blue-500/30 transition-all"></div>
+             <div class="relative bg-slate-900 border border-slate-700 rounded-2xl p-4 shadow-2xl transition-transform hover:-rotate-1 hover:scale-[1.02]">
+                <img src="/images/results_dashboard_final.png" alt="Case Study Preview" class="rounded-lg opacity-80" />
+                <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                   <div class="bg-white/10 backdrop-blur-md px-6 py-3 rounded-full border border-white/20 text-white font-bold">
+                     View Full Journey
+                   </div>
+                </div>
+             </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Benefits -->
   <section id="benefits" class="relative z-10 py-24 bg-slate-900">
     <div class="container mx-auto px-6 text-center max-w-4xl">
       <h2 class="text-3xl font-bold text-white mb-12">{{ 'WELCOME.BENEFITS.TITLE' | translate }}</h2>
