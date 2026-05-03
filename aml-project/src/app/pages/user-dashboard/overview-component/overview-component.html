@@ -30,9 +30,20 @@
   </div>
 
   @if (loading()) {
-    <div class="text-slate-400 flex items-center gap-3 bg-slate-800/30 p-6 rounded-xl border border-slate-700/50">
-      <span class="inline-block w-5 h-5 border-2 border-slate-500 border-t-blue-400 rounded-full animate-spin"></span>
-      {{ 'DASHBOARD.OVERVIEW.LOADING' | translate }}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 mb-8">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="stat-card rounded-2xl border border-slate-700/50 bg-slate-800/40 p-6 shadow-xl animate-pulse flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-slate-700/50"></div>
+          <div class="flex-1">
+            <div class="h-4 bg-slate-700/50 rounded w-1/2 mb-2"></div>
+            <div class="h-8 bg-slate-700/50 rounded w-3/4"></div>
+          </div>
+        </div>
+      }
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 rounded-2xl border border-slate-700/50 bg-slate-800/40 p-6 shadow-xl animate-pulse h-80"></div>
+      <div class="rounded-2xl border border-slate-700/50 bg-slate-800/40 p-6 shadow-xl animate-pulse h-80"></div>
     </div>
   } @else {
     @if (error()) {

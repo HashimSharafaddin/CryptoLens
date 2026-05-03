@@ -16,7 +16,7 @@ export class UsersService {
     private readonly sessionRepo: Repository<AnalysisSession>,
     @InjectRepository(AnalysisResult)
     private readonly resultRepo: Repository<AnalysisResult>,
-  ) {}
+  ) { }
 
   async findByEmail(email: string): Promise<User | null> {
     return this.userRepository.findOne({ where: { email } });
@@ -74,7 +74,7 @@ export class UsersService {
       .createQueryBuilder('r')
       .innerJoin('r.session', 's')
       .where('s.user_id = :userId', { userId })
-      .andWhere('r.createdAt >= :todayStart', { todayStart })
+      // .andWhere('r.createdAt >= :todayStart', { todayStart })
       .andWhere('s.scanType = :st', { st: 'single' })
       .getCount();
 
@@ -82,7 +82,7 @@ export class UsersService {
       .createQueryBuilder('r')
       .innerJoin('r.session', 's')
       .where('s.user_id = :userId', { userId })
-      .andWhere('r.createdAt >= :todayStart', { todayStart })
+      // .andWhere('r.createdAt >= :todayStart', { todayStart })
       .andWhere('s.scanType = :st', { st: 'batch' })
       .getCount();
 
@@ -138,7 +138,7 @@ export class UsersService {
     }
     const chartData = Array.from(chartMap.entries()).map(([dateStr, counts]) => {
       const d = new Date(dateStr + 'T00:00:00');
-        return { date: dayNames[d.getDay()], ...counts };
+      return { date: dayNames[d.getDay()], ...counts };
     });
 
     // ── 5. Recent History: last 5 analysis results for this user ──

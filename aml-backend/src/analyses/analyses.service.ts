@@ -63,6 +63,7 @@ export class AnalysesService {
       session: savedSession,
     });
 
+    mapped.analysisId = savedSession.id;
 
     return mapped;
   }
@@ -193,7 +194,7 @@ export class AnalysesService {
     const thresholdValue = classification?.['threshold_value'] as number | undefined;
 
     return {
-      analysisId: Date.now() % 2147483647,
+      analysisId: 0,
       txid: hash,
       status: 'completed',
       createdAt: new Date().toISOString(),

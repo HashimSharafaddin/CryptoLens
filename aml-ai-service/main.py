@@ -189,13 +189,14 @@ async def analyze_transactions_file(
     # Using a semaphore prevents OOM (Exit Code 137) by limiting concurrent memory-heavy tasks
     sem = asyncio.Semaphore(10)
 
-    async def process_one(tid: str | int):
+    async def process_one(idx: int, tid: str | int):
         async with sem:
             try:
                 # Use to_thread to keep the event loop responsive during heavy model/API calls
                 res = await asyncio.to_thread(_classifier.classify, tid, threshold)
                 risk = float(res["ensemble_probability"])
                 return {
+                    "index": idx,
                     "txid": res.get("txid", tid),
                     "risk_score": risk,
                     "classification": res,
@@ -203,11 +204,17 @@ async def analyze_transactions_file(
                 }
             except Exception as e:
                 logger.exception("classify failed for %s", tid)
-                return {"txid": tid, "error": str(e)}
+                return {"index": idx, "txid": tid, "error": str(e)}
 
     # Process all TXIDs
-    tasks = [process_one(tid) for tid in (known_txids + unknown_txids)]
+    all_tids = known_txids + unknown_txids
+    tasks = [process_one(idx, tid) for idx, tid in enumerate(all_tids)]
     all_results = await asyncio.gather(*tasks)
+
+    # Sort by index to maintain deterministic original order
+    all_results.sort(key=lambda r: r["index"])
+    for r in all_results:
+        r.pop("index", None)
 
     results = [r for r in all_results if r.get("error") is None]
     errors = [r for r in all_results if r.get("error") is not None]

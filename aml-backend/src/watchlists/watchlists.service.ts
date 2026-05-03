@@ -9,29 +9,29 @@ export class WatchlistsService {
 
   }
 
-  async create(createDto: Partial<Watchlist>): Promise<Watchlist> {
-    const item = this.watchlistRepo.create(createDto);
+  async create(userId: number, createDto: Partial<Watchlist>): Promise<Watchlist> {
+    const item = this.watchlistRepo.create({ ...createDto, userId });
     return this.watchlistRepo.save(item);
   }
 
-  async findAll(): Promise<Watchlist[]> {
-    return this.watchlistRepo.find({ order: { createdAt: 'DESC' } });
+  async findAll(userId: number): Promise<Watchlist[]> {
+    return this.watchlistRepo.find({ where: { userId }, order: { createdAt: 'DESC' } });
   }
 
-  async findOne(id: number): Promise<Watchlist> {
-    const item = await this.watchlistRepo.findOne({ where: { id } });
+  async findOne(userId: number, id: number): Promise<Watchlist> {
+    const item = await this.watchlistRepo.findOne({ where: { id, userId } });
     if (!item) throw new NotFoundException(`Watchlist item #${id} not found`);
     return item;
   }
 
-  async update(id: number, updateDto: Partial<Watchlist>): Promise<Watchlist> {
-    const item = await this.findOne(id);
+  async update(userId: number, id: number, updateDto: Partial<Watchlist>): Promise<Watchlist> {
+    const item = await this.findOne(userId, id);
     Object.assign(item, updateDto);
     return this.watchlistRepo.save(item);
   }
 
-  async remove(id: number): Promise<void> {
-    const item = await this.findOne(id);
+  async remove(userId: number, id: number): Promise<void> {
+    const item = await this.findOne(userId, id);
     await this.watchlistRepo.remove(item);
   }
 }

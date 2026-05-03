@@ -49,9 +49,6 @@ export class OverviewComponent implements OnInit {
   });
 
   private readonly fallbackStats: DashboardStatsDto = {
-    totalAnalyses: 0,
-    licitCount: 0,
-    illicitCount: 0,
     pendingAlerts: 0,
     scannedSingleToday: 0,
     scannedBatchToday: 0,
@@ -96,7 +93,9 @@ export class OverviewComponent implements OnInit {
   formatDate(iso: string) {
     if(!iso) return '';
     const d = new Date(iso);
-    return `${d.getHours()}:${d.getMinutes().toString().padStart(2, '0')}`;
+    const day = d.getDate().toString().padStart(2, '0');
+    const month = (d.getMonth() + 1).toString().padStart(2, '0');
+    return `${month}-${day} ${d.getHours()}:${d.getMinutes().toString().padStart(2, '0')}`;
   }
 
   // Calculate highest volume in chartData to scale CSS bars appropriately

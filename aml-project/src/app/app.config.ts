@@ -6,6 +6,7 @@ import { provideAnimations } from '@angular/platform-browser/animations';
 import { routes } from './app.routes';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { jwtInterceptor } from './core/auth/jwt.interceptor';
+import { errorInterceptor } from './core/http/error.interceptor';
 import { API_BASE_URL } from './core/api/api-url.token';
 
 import { importProvidersFrom } from '@angular/core';
@@ -26,9 +27,10 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideAnimations(),
     provideClientHydration(withEventReplay()),
-    provideHttpClient(withFetch(), withInterceptors([jwtInterceptor])),
+    provideHttpClient(withFetch(), withInterceptors([jwtInterceptor, errorInterceptor])),
     importProvidersFrom(
       TranslateModule.forRoot({
+        defaultLanguage: 'ar',
         fallbackLang: 'ar',
         loader: {
           provide: TranslateLoader,

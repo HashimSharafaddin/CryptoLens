@@ -69,10 +69,6 @@ export interface AnalysisHistoryResponseDto {
 }
 
 export interface DashboardStatsDto {
-  totalAnalyses?: number;
-  licitCount?: number;
-  illicitCount?: number;
-  periodLabel?: string;
   pendingAlerts?: number;
   scannedSingleToday?: number;
   scannedBatchToday?: number;

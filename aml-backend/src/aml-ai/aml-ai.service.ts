@@ -22,6 +22,7 @@ export class AmlAiService {
 
   async analyzeTransaction(dto: AnalyzeTransactionDto): Promise<unknown> {
     const url = `${this.baseUrl()}/analyze-transaction`;
+
     const body = {
       txid: dto.txid.trim(),
       threshold: dto.threshold ?? 'std',
@@ -31,7 +32,10 @@ export class AmlAiService {
     try {
       res = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
         body: JSON.stringify(body),
       });
     } catch (err) {

@@ -29,6 +29,7 @@ Usage:
 """
 
 import os, sys, json, time, warnings, argparse, textwrap, threading
+from functools import lru_cache
 warnings.filterwarnings('ignore')
 
 import numpy as np
@@ -156,11 +157,12 @@ class GTModel(nn.Module):
 
     def forward(self, x, ei, return_attn=False):
         e = drop_edge(ei, self.der, self.training)
-        h = self.proj(x)
+        h_proj = self.proj(x)
+        h = h_proj
         
         # Capture attention from the last layer for XAI
         h, attn1 = self.conv1(h, e, return_attention_weights=True) if return_attn else (self.conv1(h, e), None)
-        h = F.relu(self.norm1(h + self.proj(x) if h.shape == self.proj(x).shape else h))
+        h = F.relu(self.norm1(h + h_proj if h.shape == h_proj.shape else h))
         h = F.dropout(h, self.drop, self.training)
 
         h, attn2 = self.conv2(h, e, return_attention_weights=True) if return_attn else (self.conv2(h, e), None)
@@ -235,7 +237,7 @@ def load_artifacts():
     models, scalers_t = {}, {}
     for name, ModelClass, fname, T_val in model_configs:
         m = ModelClass().to(DEVICE)
-        ckpt = torch.load(MODEL_DIR / fname, map_location=DEVICE)
+        ckpt = torch.load(MODEL_DIR / fname, map_location=DEVICE, weights_only=True)
         state = ckpt.get('model_state_dict', ckpt)
         m.load_state_dict(state)
         m.eval()
@@ -264,9 +266,7 @@ def load_artifacts():
 # SECTION 3 — ELLIPTIC DATASET LOOKUP (Mode 1 — exact)
 # ═══════════════════════════════════════════════════════════════════════════════
 
-_elliptic_cache = {}  # cache so we only load the CSVs once
-
-_elliptic_cache = None
+_elliptic_cache = None  # cache so we only load the CSVs once
 _load_lock = threading.Lock()
 
 def load_elliptic_data():
@@ -329,9 +329,6 @@ def build_graph_from_elliptic(elliptic_data, scaler_base, scaler_dir):
     df    = elliptic_data['df']
     edges = elliptic_data['edges']
 
-    y = df['label'].values.astype(np.int64)
-    labeled_rows = (y != -1)
-
     feat_cols    = sorted([c for c in df.columns if isinstance(c, int) and c >= 1])
     X_raw        = np.nan_to_num(df[feat_cols].values.astype(np.float32), nan=0., posinf=0., neginf=0.)
     timesteps_all = X_raw[:, 0].copy()
@@ -343,30 +340,28 @@ def build_graph_from_elliptic(elliptic_data, scaler_base, scaler_dir):
     ts_min, ts_max = timesteps_all.min(), timesteps_all.max()
     ts_norm = ((timesteps_all - ts_min) / (ts_max - ts_min)).astype(np.float32)
 
-    # Correlation-reduced features (same columns as training — scaler handles this)
-    # NOTE: scaler_base was fit on the correlation-reduced features (122 cols),
-    # but here we pass all 165 raw features. The scaler automatically uses
-    # only the columns it was fitted on. We reconstruct using the same pipeline:
-    # re-apply correlation reduction using training statistics.
-    # Simpler: just use the full 165 and let the scaler normalize all columns,
-    # then the feature count will be 165+1+3+5 = 174 ≠ 131.
-    # The correct approach: we need the 'to_keep' column indices.
-    # These are stored in training. Since we don't have them saved separately,
-    # we recompute them from the labeled data (same as training does).
-    X_lbl = X[labeled_rows]
-    import pandas as _pd
-    corr  = _pd.DataFrame(X_lbl).corr(method='pearson').abs()
-    upper = corr.where(np.triu(np.ones(corr.shape), k=1).astype(bool))
-    fvar  = _pd.DataFrame(X_lbl).var()
-    to_remove = set()
-    for c in upper.columns:
-        for r, v in upper[c][upper[c] > 0.98].items():
-            a, b = int(r), int(c)
-            if a in to_remove or b in to_remove:
-                continue
-            to_remove.add(b if fvar[a] >= fvar[b] else a)
-    to_keep = sorted(c for c in range(X_lbl.shape[1]) if c not in to_remove)
-    X = X[:, to_keep]  # now 122 columns
+    try:
+        to_keep = joblib.load(MODEL_DIR / 'to_keep.pkl')
+        X = X[:, to_keep]  # now 122 columns
+    except FileNotFoundError:
+        # Fallback to computing if not saved during training
+        y = df['label'].values.astype(np.int64)
+        labeled_rows = (y != -1)
+        X_lbl = X[labeled_rows]
+        import pandas as _pd
+        corr  = _pd.DataFrame(X_lbl).corr(method='pearson').abs()
+        upper = corr.where(np.triu(np.ones(corr.shape), k=1).astype(bool))
+        fvar  = _pd.DataFrame(X_lbl).var()
+        to_remove = set()
+        for c in upper.columns:
+            for r, v in upper[c][upper[c] > 0.98].items():
+                a, b = int(r), int(c)
+                if a in to_remove or b in to_remove:
+                    continue
+                to_remove.add(b if fvar[a] >= fvar[b] else a)
+        to_keep = sorted(c for c in range(X_lbl.shape[1]) if c not in to_remove)
+        X = X[:, to_keep]
+
 
     # ts_bin
     bsz = (ts_max - ts_min + 1) / 3.0
@@ -413,6 +408,7 @@ def build_graph_from_elliptic(elliptic_data, scaler_base, scaler_dir):
 # SECTION 4 — BLOCKCHAIN API FETCHER (Mode 2 — real Bitcoin TXIDs)
 # ═══════════════════════════════════════════════════════════════════════════════
 
+@lru_cache(maxsize=1024)
 def fetch_tx_from_api(txid: str) -> dict:
     """
     Resilient fetcher with multiple fallbacks and retries.
@@ -605,6 +601,9 @@ def build_heuristic_feature_vector(api_features: dict, scaler_base, scaler_dir) 
     This is APPROXIMATE — the model still runs but the prediction
     has higher uncertainty than for Elliptic TXIDs.
     """
+    # TODO: Mode 2 feature alignment is currently heuristic. This could be improved
+    # by using SHAP-based importance scores during training to identify which
+    # of the 122 slots are most sensitive, then aligning real features to those slots.
     f = api_features
 
     # ── 122 "base" slots ──────────────────────────────────────────────────────

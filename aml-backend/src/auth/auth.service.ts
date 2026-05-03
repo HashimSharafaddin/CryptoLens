@@ -32,7 +32,12 @@ export class AuthService {
 
     return {
       access_token: token,
-      user: { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt },
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        createdAt: user.createdAt,
+      },
     };
   }
 
@@ -53,7 +58,12 @@ export class AuthService {
 
     return {
       access_token: token,
-      user: { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt },
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        createdAt: user.createdAt,
+      },
     };
   }
 
@@ -61,16 +71,21 @@ export class AuthService {
     return this.usersService.findById(userId);
   }
 
-  async changePassword(userId: number, dto: import('./dto/change-password.dto').ChangePasswordDto): Promise<void> {
+  async changePassword(
+    userId: number,
+    dto: import('./dto/change-password.dto').ChangePasswordDto,
+  ): Promise<void> {
     const user = await this.usersService.findById(userId);
     if (!user) {
       throw new UnauthorizedJsonException('User not found');
     }
-    const valid = await this.usersService.validatePassword(user, dto.currentPassword);
+    const valid = await this.usersService.validatePassword(
+      user,
+      dto.currentPassword,
+    );
     if (!valid) {
       throw new UnauthorizedJsonException('Current password is incorrect');
     }
     await this.usersService.updatePassword(userId, dto.newPassword);
-
   }
 }

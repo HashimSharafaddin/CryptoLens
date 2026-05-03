@@ -37,7 +37,7 @@ export class AuthService {
   private readonly platformId = inject(PLATFORM_ID);
 
   private get storage(): Storage | null {
-    return isPlatformBrowser(this.platformId) ? localStorage : null;
+    return isPlatformBrowser(this.platformId) ? sessionStorage : null;
   }
 
   getToken(): string | null {
@@ -55,7 +55,14 @@ export class AuthService {
   }
 
   isAuthenticated(): boolean {
-    return !!this.getToken();
+    const token = this.getToken();
+    if (!token) return false;
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      return payload.exp * 1000 > Date.now();
+    } catch {
+      return false;
+    }
   }
 
   private setSession(res: AuthResponse): void {

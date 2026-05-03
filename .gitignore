@@ -2,9 +2,6 @@
 .idea/
 .vscode/
 
-# Docker / local DB data
-postgres_data/
-
 # Ignore backend node_modules from root just in case
 aml-backend/node_modules/
 aml-backend/dist/
@@ -18,8 +15,8 @@ aml-project/.angular/
 # Ignore Python
 aml-ai-service/venv/
 aml-ai-service/__pycache__/
-#aml-ai-service/*.pyc
-
+aml-ai-service/*.pyc
+# aml-ai-service/AML data/
 
 # OS Files
 .DS_Store

@@ -5,10 +5,10 @@
 # than Alpine when building Angular. Host node_modules must NOT be copied in — see repo-root .dockerignore.
 FROM node:20-bookworm-slim AS build
 WORKDIR /app
-COPY aml-project/package.json aml-project/package-lock.json* ./
-RUN npm ci
+COPY aml-project/package.json ./
+RUN npm install --include=dev --legacy-peer-deps
 COPY aml-project/ .
-RUN npm run build -- --configuration=production
+RUN ./node_modules/.bin/ng build --configuration=production
 RUN BROWSER_DIR="$(find dist -type d -name browser | head -n 1)" && \
     test -n "$BROWSER_DIR" || (echo "No dist/.../browser folder found after build" && exit 1) && \
     mkdir -p /out && cp -a "$BROWSER_DIR"/. /out/

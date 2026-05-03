@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Request } from '@nestjs/common';
 import { WatchlistsService } from './watchlists.service';
 import { AuthGuard } from '@nestjs/passport';
 import { Watchlist } from './entities/watchlist.entity';
@@ -9,27 +9,27 @@ export class WatchlistsController {
   constructor(private readonly watchlistsService: WatchlistsService) {}
 
   @Post()
-  create(@Body() createDto: Partial<Watchlist>) {
-    return this.watchlistsService.create(createDto);
+  create(@Request() req: any, @Body() createDto: Partial<Watchlist>) {
+    return this.watchlistsService.create(req.user.sub, createDto);
   }
 
   @Get()
-  findAll() {
-    return this.watchlistsService.findAll();
+  findAll(@Request() req: any) {
+    return this.watchlistsService.findAll(req.user.sub);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.watchlistsService.findOne(+id);
+  findOne(@Request() req: any, @Param('id') id: string) {
+    return this.watchlistsService.findOne(req.user.sub, +id);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateDto: Partial<Watchlist>) {
-    return this.watchlistsService.update(+id, updateDto);
+  update(@Request() req: any, @Param('id') id: string, @Body() updateDto: Partial<Watchlist>) {
+    return this.watchlistsService.update(req.user.sub, +id, updateDto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.watchlistsService.remove(+id);
+  remove(@Request() req: any, @Param('id') id: string) {
+    return this.watchlistsService.remove(req.user.sub, +id);
   }
 }
