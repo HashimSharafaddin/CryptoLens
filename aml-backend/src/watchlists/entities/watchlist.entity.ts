@@ -24,7 +24,7 @@ export class Watchlist {
   @UpdateDateColumn()
   updatedAt: Date;
 
-  @Column({ type: 'int' })
+  @Column({ type: 'int', nullable: true })
   userId: number;
 
   @ManyToOne(() => User)

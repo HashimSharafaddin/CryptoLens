@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 # Python 3.9 + PyTorch (CPU) + PyG for bitcoin_txid_classifier (GNN ensemble)
 
 FROM python:3.9-slim-bookworm
