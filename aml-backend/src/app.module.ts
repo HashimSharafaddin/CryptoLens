@@ -14,7 +14,7 @@ import { WatchlistsModule } from './watchlists/watchlists.module';
   imports: [
     ThrottlerModule.forRoot([{
       ttl: 60000,
-      limit: 10,
+      limit: 100,
     }]),
     TypeOrmModule.forRoot({
       type: 'postgres',

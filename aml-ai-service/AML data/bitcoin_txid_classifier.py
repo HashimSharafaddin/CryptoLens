@@ -237,7 +237,7 @@ def load_artifacts():
     models, scalers_t = {}, {}
     for name, ModelClass, fname, T_val in model_configs:
         m = ModelClass().to(DEVICE)
-        ckpt = torch.load(MODEL_DIR / fname, map_location=DEVICE, weights_only=True)
+        ckpt = torch.load(MODEL_DIR / fname, map_location=DEVICE, weights_only=False)
         state = ckpt.get('model_state_dict', ckpt)
         m.load_state_dict(state)
         m.eval()
@@ -1102,19 +1102,104 @@ class AMLClassifier:
         """
         Split a list of TXIDs into Known (Elliptic) and Unknown (Live) batches.
         Enables vectorized/intelligent routing.
+
+        Optimization: Only loads the full Elliptic graph (expensive, ~2-4 GB RAM)
+        if the batch actually contains numeric Elliptic-style IDs. Batches of
+        real Bitcoin hex TXIDs skip graph loading entirely, preventing OOM kills.
         """
-        self._ensure_graph_loaded()
+        # First pass — cheaply identify any numeric candidates
+        numeric_candidates = [
+            str(raw_id).strip() for raw_id in txids
+            if str(raw_id).strip().isdigit() and len(str(raw_id).strip()) <= 15
+        ]
+
+        # Only pay the memory cost of loading the graph if there are Elliptic IDs
+        graph_available = False
+        if numeric_candidates:
+            graph_available = self._ensure_graph_loaded()
+
         known, unknown = [], []
         for raw_id in txids:
             txid_str = str(raw_id).strip()
-            # Mode identification logic
             if txid_str.isdigit() and len(txid_str) <= 15:
                 txid_int = int(txid_str)
-                if txid_int in self._txid_to_idx:
+                if graph_available and self._txid_to_idx and txid_int in self._txid_to_idx:
                     known.append(txid_int)
                     continue
             unknown.append(txid_str)
         return known, unknown
+
+    @torch.no_grad()
+    def classify_elliptic_batch(self, txid_ints: list[int], threshold: str = 'std') -> list[dict]:
+        """
+        Memory-efficient vectorized batch classification for Elliptic TXIDs.
+
+        KEY OPTIMIZATION: Performs exactly ONE forward pass over the full graph
+        for each of the 4 models, then extracts all requested node probabilities
+        in O(1) per node. Memory usage is O(graph_size) regardless of batch size,
+        vs the naive approach of O(graph_size × batch_size) from N separate calls.
+        """
+        if not txid_ints:
+            return []
+
+        t_val = self.threshold_std if threshold == 'std' else self.threshold_adj
+
+        # ── Single forward pass for ALL 4 models ──────────────────────────────
+        all_model_probs: dict[str, torch.Tensor] = {}
+        for name, model in self.models.items():
+            model.eval()
+            if name == 'GT':
+                logits, _ = model(self._x_tensor, self._edge_index, return_attn=True)
+            else:
+                logits = model(self._x_tensor, self._edge_index)
+            ts  = self.temp_scalers[name]
+            cal = ts(logits)
+            # Move to CPU immediately to free GPU/shared memory
+            all_model_probs[name] = F.softmax(cal, dim=1)[:, 1].cpu()  # [n_nodes]
+
+        total_w  = sum(float(w) for w in self.ens_weights.values())
+        ens_probs: torch.Tensor = sum(
+            (float(self.ens_weights[nm]) / total_w) * all_model_probs[nm]
+            for nm in all_model_probs
+        )  # [n_nodes]
+
+        cache = load_elliptic_data()
+        results = []
+
+        for txid_int in txid_ints:
+            node_idx = self._txid_to_idx[txid_int]
+            prob     = float(ens_probs[node_idx])
+            model_probs_dict = {nm: float(all_model_probs[nm][node_idx]) for nm in all_model_probs}
+
+            pred    = "ILLICIT" if prob >= t_val else "LICIT"
+            conf, _ = get_confidence_band(prob)
+
+            df_row   = self._elliptic_df.iloc[node_idx]
+            true_cls = df_row.get('class', 'unknown')
+
+            top_features = get_top_features(
+                self._x_tensor[node_idx].cpu().numpy(), prob, is_heuristic=False
+            )
+            neighborhood = get_elliptic_neighborhood(
+                txid_int, cache['adj_out'], cache['adj_in'], prob
+            )
+
+            results.append({
+                'txid':               txid_int,
+                'mode':               'elliptic_exact',
+                'prediction':         pred,
+                'ensemble_probability': prob,
+                'threshold_name':     threshold,
+                'threshold_value':    t_val,
+                'confidence':         conf,
+                'true_label':         true_cls,
+                'model_probabilities': model_probs_dict,
+                'explainability':     {'top_features': top_features},
+                'graph_data':         neighborhood,
+            })
+
+        return results
+
 
     def _classify_elliptic(self, txid_int: int, threshold: str) -> dict:
         """Mode 1 — Exact classification using Elliptic dataset features."""

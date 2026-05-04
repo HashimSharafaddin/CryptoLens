@@ -28,6 +28,10 @@ export class AmlAiService {
       threshold: dto.threshold ?? 'std',
     };
 
+    // 30-second timeout for single TXID inference
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30_000);
+
     let res: Response;
     try {
       res = await fetch(url, {
@@ -37,12 +41,15 @@ export class AmlAiService {
           Accept: 'application/json',
         },
         body: JSON.stringify(body),
+        signal: controller.signal,
       });
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       throw new ServiceUnavailableException(
         `AML AI service unreachable at ${url}. ${msg}`,
       );
+    } finally {
+      clearTimeout(timer);
     }
 
     const text = await res.text();
@@ -85,18 +92,25 @@ export class AmlAiService {
     form.append('file', blob, file.originalname);
     form.append('threshold', threshold);
 
+    // 5-minute timeout — batch of up to 500 TXIDs can take significant time
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 300_000);
+
     let res: Response;
     try {
       res = await fetch(url, {
         method: 'POST',
         body: form,
         headers: { Accept: 'application/json' },
+        signal: controller.signal,
       });
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       throw new ServiceUnavailableException(
         `AML AI service unreachable at ${url}. ${msg}`,
       );
+    } finally {
+      clearTimeout(timer);
     }
 
     const text = await res.text();

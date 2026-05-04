@@ -30,6 +30,10 @@ services:
       - "8000:8000"
     networks:
       - aml-net
+    deploy:
+      resources:
+        limits:
+          memory: 4g
     healthcheck:
       test: [ "CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)\"" ]
       interval: 20s

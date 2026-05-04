@@ -11,6 +11,7 @@ import {
   Req,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
+import { SkipThrottle } from '@nestjs/throttler';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { AnalysesService } from './analyses.service';
 import { ScanTxidDto } from './dto/scan-txid.dto';
@@ -29,6 +30,7 @@ export class AnalysesController {
   }
 
   /** Batch file upload — multipart form; forwards to Python /analyze-transactions-file. */
+  @SkipThrottle()
   @Post('upload')
   @UseInterceptors(
     FileInterceptor('file', {

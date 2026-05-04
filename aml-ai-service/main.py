@@ -182,34 +182,59 @@ async def analyze_transactions_file(
             detail="No transaction IDs found. Use a column named txid, or one TXID per line (64 hex or Elliptic id).",
         )
 
-    # 1. Intelligent Routing: Separate into Known and Unknown batches
+    # 1. Intelligent Routing: Separate into Known (Elliptic) and Unknown (Bitcoin API) batches
     known_txids, unknown_txids = _classifier.classify_batch(txids, threshold=threshold)
-    
-    # 2. Parallel Processing Path with Concurrency Limit
-    # Using a semaphore prevents OOM (Exit Code 137) by limiting concurrent memory-heavy tasks
-    sem = asyncio.Semaphore(10)
 
-    async def process_one(idx: int, tid: str | int):
+    # 2a. Known Elliptic TXIDs — ONE vectorized forward pass for the entire batch.
+    #     Memory cost: O(graph_size), not O(graph_size × batch_size).
+    known_results: list[dict] = []
+    if known_txids:
+        try:
+            batch_dicts = await asyncio.to_thread(
+                _classifier.classify_elliptic_batch, known_txids, threshold
+            )
+            for i, res in enumerate(batch_dicts):
+                risk = float(res["ensemble_probability"])
+                known_results.append({
+                    "index": i,
+                    "txid":  res.get("txid", known_txids[i]),
+                    "risk_score":    risk,
+                    "classification": res,
+                    "error": None,
+                })
+        except Exception as e:
+            logger.exception("classify_elliptic_batch failed")
+            for i, tid in enumerate(known_txids):
+                known_results.append({"index": i, "txid": tid, "error": str(e)})
+
+    # 2b. Unknown real Bitcoin TXIDs — small concurrency (3) because each call
+    #     hits the blockchain API (I/O-bound) and uses single-node inference only.
+    #     No full-graph memory pressure, so a larger semaphore is fine, but 3 avoids
+    #     hammering external APIs.
+    sem = asyncio.Semaphore(3)
+    offset = len(known_txids)
+
+    async def process_unknown(idx: int, tid: str):
         async with sem:
             try:
-                # Use to_thread to keep the event loop responsive during heavy model/API calls
                 res = await asyncio.to_thread(_classifier.classify, tid, threshold)
                 risk = float(res["ensemble_probability"])
                 return {
-                    "index": idx,
-                    "txid": res.get("txid", tid),
-                    "risk_score": risk,
+                    "index": offset + idx,
+                    "txid":  res.get("txid", tid),
+                    "risk_score":    risk,
                     "classification": res,
                     "error": None,
                 }
             except Exception as e:
                 logger.exception("classify failed for %s", tid)
-                return {"index": idx, "txid": tid, "error": str(e)}
+                return {"index": offset + idx, "txid": tid, "error": str(e)}
 
-    # Process all TXIDs
-    all_tids = known_txids + unknown_txids
-    tasks = [process_one(idx, tid) for idx, tid in enumerate(all_tids)]
-    all_results = await asyncio.gather(*tasks)
+    unknown_tasks   = [process_unknown(idx, tid) for idx, tid in enumerate(unknown_txids)]
+    unknown_results = await asyncio.gather(*unknown_tasks)
+
+    # 3. Merge, sort by original order, strip index
+    all_results: list[dict] = known_results + list(unknown_results)
 
     # Sort by index to maintain deterministic original order
     all_results.sort(key=lambda r: r["index"])
