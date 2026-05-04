@@ -32,16 +32,39 @@ if str(_AML_DATA) not in sys.path:
 from bitcoin_txid_classifier import AMLClassifier, HydrationError  # noqa: E402
 
 _classifier: AMLClassifier | None = None
+_graph_ready: bool = False
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    global _classifier
+    global _classifier, _graph_ready
+    # Step 1: Load model weights (fast, ~seconds)
     try:
         _classifier = AMLClassifier()
     except Exception:
         logger.exception("AMLClassifier failed to load (check AML data/model artifacts)")
         _classifier = None
+        yield
+        return
+
+    # Step 2: Pre-load Elliptic graph eagerly in a background thread.
+    # This pays the cold-start cost (~1-3 min, 426 MB CSV -> ~2 GB tensors)
+    # ONCE at boot rather than blocking the first user request and timing out.
+    # Health endpoint stays 'degraded' until this completes, so Docker Compose
+    # won't route traffic until the service is fully warm.
+    import asyncio as _asyncio
+    try:
+        logger.info("Pre-loading Elliptic graph in background (this takes 1-3 min)...")
+        graph_ok = await _asyncio.to_thread(_classifier._ensure_graph_loaded)
+        _graph_ready = bool(graph_ok)
+        if _graph_ready:
+            logger.info("Elliptic graph pre-loaded successfully. Service fully ready.")
+        else:
+            logger.warning("Elliptic graph not available (data files missing?). Mode 1 disabled.")
+    except Exception:
+        logger.exception("Elliptic graph pre-load failed. Mode 1 will be unavailable.")
+        _graph_ready = False
+
     yield
 
 
@@ -62,9 +85,11 @@ class AnalyzeTransactionRequest(BaseModel):
 
 @app.get("/health")
 def health() -> dict[str, Any]:
+    ready = _classifier is not None and _graph_ready
     return {
-        "status": "ok" if _classifier is not None else "degraded",
+        "status": "ok" if ready else "degraded",
         "classifier_ready": _classifier is not None,
+        "graph_ready": _graph_ready,
     }
 
 

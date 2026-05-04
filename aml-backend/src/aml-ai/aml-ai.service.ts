@@ -28,9 +28,9 @@ export class AmlAiService {
       threshold: dto.threshold ?? 'std',
     };
 
-    // 30-second timeout for single TXID inference
+    // 300-second timeout — first Elliptic forward pass (203K nodes × 4 models) can take ~30-60s
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 30_000);
+    const timer = setTimeout(() => controller.abort(), 300_000);
 
     let res: Response;
     try {
