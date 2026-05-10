@@ -1,67 +1,110 @@
-# AML-Crypto Frontend (Angular 21)
+# 🎨 AML-Crypto Frontend Application (Angular 21)
 
-Welcome to the **AML-Crypto** platform's frontend. This is a high-performance, single-page application (SPA) built with **Angular 21**. It is designed specifically for financial compliance analysts to perform deep-dive forensics into Bitcoin transaction histories using Graph Neural Networks (GNN).
+Welcome to the **AML-Crypto** platform's frontend. This is a high-performance, single-page application (SPA) built with **Angular 21** and **Tailwind CSS**. It is designed specifically for financial compliance analysts to perform deep-dive forensics into Bitcoin transaction histories using Graph Neural Networks (GNN).
 
----
-
-## 🚀 Architecture & Core Concepts
-
-This application utilizes **Standalone Components**—the modern standard in Angular—eliminating the need for complex internal modules. This makes the project highly performant and easier to navigate for developers new to the ecosystem.
-
-### 📁 In-Depth Directory Structure
-
-#### `src/app/core/` (The Application Heart)
-- **`auth/`**: 
-  - `auth.service.ts`: Manages user login, registration, and session persistence in `localStorage`.
-  - `jwt.interceptor.ts`: Automatically attaches the `Bearer <Token>` header to every outgoing HTTP request, ensuring secure communication with the backend.
-  - `auth.guard.ts`: Protects the `/user/dashboard` routes, redirecting unauthenticated users to the login page.
-- **`dashboard/`**:
-  - `dashboard-api.service.ts`: The primary hub for all data fetching. It communicates with the NestJS API for stats, history, and GNN scan results.
-  - `dashboard-api.models.ts`: Defines the strict TypeScript **interfaces** (DTOs) for all backend responses, ensuring type-safety throughout the UI.
-- **`api/`**: 
-  - `api-url.token.ts`: Provides a global injection token for the backend URL (e.g., `http://localhost:3000`), making it easy to swap between local dev and production servers.
-
-#### `src/app/pages/` (The View Layers)
-- **`welcome/`**: The public-facing landing page. It showcases the "Why Graph AI?" value proposition with rich metrics and a simulation teaser.
-- **`auth/`**: Contains the Login and Register pages.
-- **`user-dashboard/`**: The internal analyst workspace.
-  - `overview/`: Features the main "Analytics Dashboard" with trend charts, KPI cards (Pending Alerts, Scans Today), and a Recent Scans feed.
-  - `scan/`: The "Single Investigation" tool. Uses a reactive form to submit a Bitcoin TXID and renders the AI verdict.
-  - `upload/`: The "Batch Investigation" tool. Allows analysts to drop CSV files for large-scale transaction triage.
-  - `history/`: A full audit-ready registry of all past scans, supporting client-side search and pagination.
-
-#### `src/app/shared/` (Reusable UI Tools)
-- **`network-graph/`**: One of the most complex pieces of the app. It uses **D3.js** logic embedded in an Angular component to render directed transaction graphs as interactive node-link diagrams.
-- **`pipes/`**: 
-  - `featureName.pipe.ts`: Maps technical GNN feature names (like `MAX_OUT_BTC`) into human-readable labels in the analyst's language.
-  - `error-message.pipe.ts`: Translates backend HTTP error codes into friendly UI notifications.
-
-#### `public/i18n/` (The Knowledge Base)
-- Contains `en.json` (English) and `ar.json` (Arabic). This project uses **`ngx-translate`** to achieve zero-refresh localization.
+This guide is designed to help developers understand exactly how the frontend operates, integrates with APIs, and is containerized.
 
 ---
 
-## 🔄 The Data Flow Engine
+## 🏗️ UI Architecture & Core Concepts
 
-1.  **Request Origination**: A component calls a method in the `DashboardApiService`. 
-2.  **Authentication**: The `JwtInterceptor` intercepts the request and injects the `Authorisation` header from the browser's storage.
-3.  **Response Handling**: The backend returns a JSON payload (e.g., a `TransactionResultDto`).
-4.  **Reactive Update (Signals)**: The component stores this result in an **Angular Signal**. 
-5.  **DOM Sync**: Because Signals are reactive, the HTML template instantly updates. If an illicit transaction is found, the `ScanToolComponent` immediately paints the risk gauge and risk breakdown chart without a page reload.
+This application utilizes **Standalone Components**—the modern standard in Angular—eliminating the need for complex internal modules (`@NgModule`). This makes the codebase lighter, highly performant, and strictly separates presentation from business logic.
+
+```mermaid
+sequenceDiagram
+    participant Analyst
+    participant ScannerComponent
+    participant DashboardApiService
+    participant BackendGateway
+    
+    Analyst->>ScannerComponent: Enters TXID & Clicks Scan
+    ScannerComponent->>DashboardApiService: scanTxid(txid)
+    DashboardApiService->>BackendGateway: POST /api/analyses/scan
+    BackendGateway-->>DashboardApiService: 200 OK (Risk Score, Verdict)
+    DashboardApiService-->>ScannerComponent: Observable/Signal resolves
+    ScannerComponent->>Analyst: UI dynamically updates (Green/Red Badges)
+```
+
+### 1. Modern Paradigms
+- **Reactive Programming**: We handle all asynchronous events (API calls, button clicks) using **RxJS Observables** and **Angular Signals**. Signals allow reactive, instant DOM updates without a page reload.
+- **Utility-First Styling**: **Tailwind CSS 4** allows rapid prototyping for a "Glassmorphism" aesthetic directly within HTML templates, eliminating bloated `.scss` files.
+- **Animations & Localization**: We use `@angular/animations` for staggered KPI card entries. We use `ngx-translate` for zero-refresh localization, with dynamic **RTL (Right-To-Left) Support** that flips layouts automatically for Arabic via logical Tailwind classes (`text-start`).
 
 ---
 
-## 🎨 Professional Styling & Design
+## 📁 Deep Dive: Project Structure
 
-- **Tailwind CSS 4**: We use the latest utility-first CSS framework for a "Glassmorphism" aesthetic—sleek dark backgrounds, subtle borders, and translucent overlays.
-- **Animations**: Defined in `overview-component.ts` and `dashboard-layout.ts`, we use `@angular/animations` for "Staggered Entry" where KPI cards slide into view one-by-one, creating a premium feel.
-- **RTL Support**: The app dynamically swaps its entire layout. For Arabic, it sets `dir="rtl"`, flipping sidebars and aligning text automatically using logical Tailwind classes (`text-start` instead of `text-left`).
+```text
+aml-project/
+├── src/
+│   ├── app/
+│   │   ├── core/             # Essential Singleton Services & Security
+│   │   ├── pages/            # Routable Views
+│   │   └── shared/           # Reusable UI Tools & Pipes
+│   ├── assets/               # Images and public resources
+│   └── main.ts               # Bootstraps the application globally
+├── public/i18n/              # Knowledge Base (en.json, ar.json)
+├── angular.json              # Angular CLI config (Build settings, Tailwind integration)
+└── angular-frontend/
+    └── Dockerfile            # Apache HTTPD production container configuration
+```
+
+### The Core (`src/app/core/`)
+- **`auth/`**: Contains `auth.service.ts` for login, `jwt.interceptor.ts` for injecting the `Bearer <Token>`, and `auth.guard.ts` for protecting secure routes.
+- **`dashboard/`**: Contains `dashboard-api.service.ts` (the primary hub for fetching stats and GNN scans) and `dashboard-api.models.ts` (strict TypeScript interfaces ensuring type-safety).
+
+### The Views (`src/app/pages/`)
+- **`welcome/`**: Landing page showcasing the "Why Graph AI?" value proposition.
+- **`user-dashboard/`**: The analyst workspace containing `overview/` (KPI cards), `scan/` (Single Investigation), `upload/` (Batch CSV triage), and `history/`.
+
+### Reusable Tools (`src/app/shared/`)
+- **`network-graph/`**: Uses **D3.js** embedded in Angular to render directed transaction graphs as interactive node-link diagrams.
+- **`pipes/`**: Translates technical GNN feature names into human-readable labels (`featureName.pipe.ts`).
+
+---
+
+## 🔄 The Data Flow Engine & API Integration
+
+The frontend is completely isolated from the AI and Database. It communicates strictly via REST API to the **NestJS Backend Gateway** (port 3000).
+
+1. **Request Origination**: The user clicks scan, triggering a method in `DashboardApiService`. 
+2. **Authentication Middleware**: The `JwtInterceptor` intercepts the outgoing request and securely injects the `Authorization: Bearer <token>` from `localStorage`.
+3. **Response Handling**: The NestJS backend returns a JSON payload. If the token expired, the `ErrorInterceptor` catches the `401 Unauthorized` and redirects to login.
+4. **Reactive Update**: The component stores the clean payload in an **Angular Signal** (or subscribes via RxJS).
+5. **DOM Sync (Change Detection)**: Because Signals/Observables are reactive, Angular instantly notices the variable change. It evaluates DOM directives like `*ngIf`, painting the risk gauge and D3 charts dynamically on the screen.
+
+---
+
+## 📦 Docker & Microservices Integration
+
+The frontend operates purely as the presentation layer in our microservices architecture. It is containerized to serve static HTML via an Apache Web Server.
+
+### Apache HTTPD Dockerfile
+- **Stage 1 (Build)**: Uses a lightweight Node image to run `ng build --configuration=production`, generating minified HTML/JS/CSS files in the `/dist` folder.
+- **Stage 2 (Serve)**: Uses `httpd:2.4-alpine`. It copies the `/dist` files into Apache's `htdocs`.
+- **Routing Fix**: The Dockerfile automatically modifies `httpd.conf` to enable URL Rewriting. This ensures that if a user refreshes the page on `http://localhost:4200/dashboard`, Apache doesn't throw a 404 error but routes the request back to `index.html` for Angular's router to handle.
+
+### Docker Compose
+In the root `docker-compose.yml`, the frontend depends on the backend to start first:
+```yaml
+  frontend:
+    build:
+      context: .
+      dockerfile: aml-project/angular-frontend/Dockerfile
+    depends_on:
+      backend:
+        condition: service_started
+    ports:
+      - "4200:80"
+```
+By mapping port 4200 to Apache's internal port 80, the frontend is accessible to analysts while remaining perfectly segregated from the backend code.
 
 ---
 
 ## 🛠️ Developer Quick Start
 
-1.  **Verify Node.js**: Ensure you are on Node 18+ or 20+.
-2.  **Dependencies**: Run `npm install`.
-3.  **Development**: Run `npm run start` (Dev server on http://localhost:4200).
-4.  **Production**: Run `npm run build` to generate the optimized `dist/` folder.
+1. **Verify Node.js**: Ensure you are on Node 18+ or 20+, and have the Angular CLI installed (`npm i -g @angular/cli`).
+2. **Dependencies**: Run `npm install` inside the `aml-project` directory.
+3. **Development**: Run `npm run start` or `ng serve`. The dev server will hot-reload on `http://localhost:4200`.
+4. **Testing**: Run `npm run test` to execute Vitest/Jasmine tests.
+5. **Production Build**: Run `npm run build` to generate the optimized `dist/` folder.
